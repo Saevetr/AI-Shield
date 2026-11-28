@@ -36,10 +36,21 @@ function validateMode(mode) {
     throw new Error("不支援的同步模式");
   }
 
-  if (mode !== "preview") {
-    throw new Error(
-      "正式寫入功能尚未開放，目前僅允許 preview"
-    );
+  if (
+    mode === "sync" &&
+    (
+      process.env.FRAUD_SYNC_WRITE_ENABLED !== "true" ||
+      process.env.FRAUD_SYNC_FULL_ENABLED !== "true"
+    )
+  ) {
+    throw new Error("正式同步尚未授權");
+  }
+
+  if (
+    mode === "pilot" &&
+    process.env.FRAUD_SYNC_WRITE_ENABLED !== "true"
+  ) {
+    throw new Error("正式試寫尚未授權");
   }
 
   return mode;
@@ -110,10 +121,21 @@ async function runWriteMode(
         cleaned.records.length
       );
 
+      const batchLimit = 1000;
+
+      const updates = fullPlan.updates.slice(
+        0, batchLimit
+      );
+
       const selectedPlan =
         mode === "pilot"
           ? createPilotPlan(fullPlan)
-          : fullPlan;
+          : {
+              updates,
+              inserts: fullPlan.inserts.slice(
+                0, batchLimit - updates.length
+              )
+            };
 
       planningSummary = {
         existingUrls: existingRows.length,
@@ -195,11 +217,139 @@ async function runSync(mode = "preview") {
     pool = await connectDatabase();
 
     if (mode !== "preview") {
-      const written = await runWriteMode(
-        pool,
-        cleaned,
-        mode
-      );
+      let written;
+
+      if (mode === "pilot") {
+        written = await runWriteMode(
+          pool,
+          cleaned,
+          mode
+        );
+      } else {
+        console.log("STAGE：開始讀取Azure網址資料");
+        const readStarted = Date.now();
+        const existingRows = await getExistingUrls(pool);
+        console.log("STAGE：Azure讀取完成", {
+          rows: existingRows.length,
+          seconds: (Date.now() - readStarted) / 1000
+        });
+
+        assert.ok(
+          Array.isArray(existingRows) &&
+          existingRows.length > 0
+        );
+
+        const fullPlan = planChanges(
+          cleaned.records,
+          existingRows
+        );
+
+        assert.equal(
+          fullPlan.inserts.length +
+          fullPlan.updates.length +
+          fullPlan.stats.skipped,
+          cleaned.records.length
+        );
+
+        const batchSize = 1000;
+
+        let totalInserts = 0;
+        let totalUpdates = 0;
+        let batch = 0;
+
+        while (
+          totalInserts < fullPlan.inserts.length ||
+          totalUpdates < fullPlan.updates.length
+        ) {
+          batch++;
+
+          const batchStarted = Date.now();
+
+          const updates = fullPlan.updates.slice(
+            totalUpdates,
+            totalUpdates + batchSize
+          );
+
+          const inserts = fullPlan.inserts.slice(
+            totalInserts,
+            totalInserts + batchSize - updates.length
+          );
+
+          const selectedPlan = { inserts, updates };
+
+          const transaction = new sql.Transaction(pool);
+
+          const outcome = await runProductionTransaction(
+            transaction,
+            acquireImportLock,
+            async tx => {
+              const result = await executeProductionPlan(
+                tx,
+                selectedPlan,
+                mode
+              );
+
+              assert.equal(result.inserted, inserts.length);
+              assert.equal(result.updated, updates.length);
+              assert.equal(result.deleted, 0);
+
+              return result;
+            }
+          );
+
+          assert.equal(outcome.committed, true);
+
+          totalInserts += outcome.result.inserted;
+          totalUpdates += outcome.result.updated;
+
+          console.log("BATCH_RESULT", JSON.stringify({
+            batch,
+            inserted: outcome.result.inserted,
+            updated: outcome.result.updated,
+            totalInserts,
+            totalUpdates,
+            deferred:
+              fullPlan.inserts.length +
+              fullPlan.updates.length -
+              totalInserts -
+              totalUpdates,
+            durationSeconds:
+              (Date.now() - batchStarted) / 1000,
+            committed: true
+          }));
+
+          await new Promise(
+            resolve => setTimeout(resolve, 1000)
+          );
+        }
+
+        const finalRows = await getExistingUrls(pool);
+
+        const remaining = planChanges(
+          cleaned.records,
+          finalRows
+        );
+
+        assert.equal(remaining.inserts.length, 0);
+        assert.equal(remaining.updates.length, 0);
+
+        written = {
+          existingUrls: existingRows.length,
+          plannedInserts: fullPlan.inserts.length,
+          plannedUpdates: fullPlan.updates.length,
+          skipped: fullPlan.stats.skipped,
+          selectedInserts: totalInserts,
+          selectedUpdates: totalUpdates,
+          actualInserts: totalInserts,
+          actualUpdates: totalUpdates,
+          actualDeletes: 0,
+          deferred: 0,
+          committed: batch > 0,
+          rolledBack: false,
+          batches: batch,
+          finalVerificationPassed: true
+        };
+      }
 
       const summary = {
         mode,

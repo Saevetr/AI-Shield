@@ -75,6 +75,8 @@ async function stageInserts(transaction, rows) {
   validateInsertRows(rows);
 
   await new sql.Request(transaction).batch(`
+    DROP TABLE IF EXISTS #FraudSyncStage;
+
     CREATE TABLE #FraudSyncStage (
       fraud_value VARCHAR(253)
         COLLATE DATABASE_DEFAULT
@@ -123,6 +125,8 @@ async function stageUpdates(transaction, rows) {
   validateUpdateRows(rows);
 
   await new sql.Request(transaction).batch(`
+    DROP TABLE IF EXISTS #FraudSyncUpdate;
+
     CREATE TABLE #FraudSyncUpdate (
       fraud_id INT NOT NULL PRIMARY KEY,
       fraud_value VARCHAR(253)
@@ -207,7 +211,8 @@ async function insertStagedRows(
       WHERE UPPER(f.fraud_type) = 'URL'
         AND LOWER(LTRIM(RTRIM(f.fraud_value)))
             = s.fraud_value
-    );
+    )
+    OPTION (HASH JOIN);
 
     SELECT @@ROWCOUNT AS inserted_count;
   `);
@@ -299,6 +304,7 @@ async function executeProductionPlan(
     };
   }
 
+  console.log("STAGE：建立新增暫存資料");
   const stagedInserts = await stageInserts(
     transaction,
     plan.inserts
@@ -309,11 +315,13 @@ async function executeProductionPlan(
     plan.updates
   );
 
+  console.log("STAGE：開始正式SQL比對與新增");
   const inserted = await insertStagedRows(
     transaction,
     stagedInserts
   );
 
+  console.log("STAGE：新增完成，開始更新");
   const updated = await updateStagedRows(
     transaction,
     stagedUpdates
@@ -325,6 +333,11 @@ async function executeProductionPlan(
   ) {
     throw new Error("正式寫入結果與規劃不一致");
   }
+
+  await new sql.Request(transaction).batch(`
+    DROP TABLE IF EXISTS #FraudSyncStage;
+    DROP TABLE IF EXISTS #FraudSyncUpdate;
+  `);
 
   return {
     inserted,
