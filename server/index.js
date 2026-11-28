@@ -82,6 +82,21 @@ app.post(
 const PORT = process.env.PORT || 3000;
 app.use("/api/home", homeRoutes);
 app.listen(PORT, () => {
+  const {
+    refreshUrlIndex,
+    startAutoRefresh
+  } = require("./services/url-detection/urlCache");
+
+  startAutoRefresh();
+
+  refreshUrlIndex().catch(() => {
+    console.error(
+      "[URL Cache] 初始載入失敗，等待後續重試"
+    );
+  });
+
+  console.log("[URL Cache] 已啟用每30分鐘自動刷新");
+
   console.log(`=================================================`);
   console.log(` 🛡️  AI Shield 安全防護網後端伺服器已成功啟動`);
   console.log(` 🌐 運行網址: http://localhost:${PORT}`);

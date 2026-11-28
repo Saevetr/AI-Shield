@@ -255,6 +255,19 @@ app.use((err, req, res, next) => {
 const PORT = process.env.PORT || 3000;
 
 app.listen(PORT, "0.0.0.0", () => {
+  const {
+    refreshUrlIndex,
+    startAutoRefresh
+  } = require("./services/url-detection/urlCache");
+
+  startAutoRefresh();
+
+  refreshUrlIndex().catch(() => {
+    console.error("[URL Cache] LINE初始載入失敗");
+  });
+
+  console.log("[URL Cache] LINE自動刷新已啟用");
+
     console.log("==================================");
     console.log("🛡️ 麥騙 AI Shield LINE 專用後端");
     console.log(`🌐 Port: ${PORT}`);

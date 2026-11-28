@@ -622,14 +622,95 @@ async function checkURL(url) {
         { message: url }
     );
 
+    const level =
+        result.detail?.level ??
+        result.data?.level ??
+        result.level;
+
+    const score =
+        result.detail?.score ??
+        result.data?.score ??
+        result.score;
+
+    if (
+        !["low", "medium", "high"].includes(level) ||
+        typeof score !== "number" ||
+        !Number.isFinite(score) ||
+        score < 0 ||
+        score > 100
+    ) {
+        throw new Error("網址風險分析結果格式錯誤");
+    }
+
+    const urlRisk =
+        result.detail?.urlRisk ??
+        result.data?.urlRisk ??
+        result.urlRisk;
+
+    const urlIndexStale =
+        result.detail?.urlIndexStale ??
+        result.data?.urlIndexStale ??
+        result.urlIndexStale;
+
+    const reasons = [];
+
+    const apiReason =
+        result.detail?.reason ??
+        result.data?.reason ??
+        result.reason;
+
+    if (
+        typeof apiReason === "string" &&
+        apiReason.trim()
+    ) {
+        reasons.push(apiReason);
+    }
+
+    if (urlRisk?.hasGovernmentRecord) {
+        reasons.push(
+            "資料來源：內政部警政署165反詐騙諮詢專線。"
+        );
+        reasons.push(
+            "曾列入政府涉詐網站公告，不代表網站目前仍在運作。"
+        );
+    }
+
+    if (urlIndexStale) {
+        reasons.push(
+            "目前使用既有網址索引，資料可能尚未更新。"
+        );
+    }
+
+    if (level === "low") {
+        reasons.push(
+            "目前風險較低，不代表安全。"
+        );
+    }
+
+    let description;
+
+    if (level === "high") {
+        description = "偵測到高風險特徵，請停止可疑操作並進一步查證。";
+    } else if (urlRisk?.hasGovernmentRecord) {
+        description = "命中政府歷史涉詐網站公告，建議提高警覺。";
+    } else if (level === "medium") {
+        description = "偵測到疑似詐騙風險特徵，建議提高警覺。";
+    } else {
+        description = "目前未發現明顯高風險特徵，但不代表安全。";
+    }
+
     return {
-        type: "lookupResult", target: url, targetLabel: "查詢網址",
-        level: result.level, score: result.score,
-        description: result.isScam ? "偵測到疑似詐騙風險特徵。" : "目前未發現明顯詐騙風險特徵。",
-        reason: result.reason || "本功能僅比對資料庫及風險關鍵字，未實際掃描網站。",
+        type: "lookupResult",
+        target: url,
+        targetLabel: "查詢網址",
+        level,
+        score,
+        description,
+        reason: [...new Set(reasons)].join("\n") ||
+            "本功能僅比對資料庫及風險關鍵字。",
         advice: "不點擊陌生連結，不輸入密碼或信用卡資料，透過官方網站查證。",
         command: "網址查詢",
-        note: "本功能未實際掃描網站。"
+        note: "本功能未實際掃描網站，查無紀錄不代表安全。"
     };
 }
 

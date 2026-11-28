@@ -20,7 +20,7 @@ router.get("/home/stats", async (req, res) => {
   try {
     const [totalScam] = await pool.query("SELECT COUNT(*) as count FROM fraud_database");
     const [todayReport] = await pool.query(
-      "SELECT COUNT(*) as count FROM blacklist WHERE CAST(created_at AS date) = CAST(GETDATE() AS date)"
+      "SELECT COUNT(*) as count FROM [report] WHERE CAST(created_at AS date) = CAST(GETDATE() AS date)"
     );
 
     res.json({
@@ -28,7 +28,7 @@ router.get("/home/stats", async (req, res) => {
       data: {
         totalScamRecords: totalScam[0].count || 0,
         todayReports: todayReport[0].count || 0,
-        systemStatus: "全時防護中"
+        systemStatus: "資料查詢正常"
       }
     });
   } catch (error) {

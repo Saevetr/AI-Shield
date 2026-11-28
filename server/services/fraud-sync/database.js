@@ -19,7 +19,7 @@ const config = {
     trustServerCertificate: false
   },
   connectionTimeout: 30000,
-  requestTimeout: 60000,
+  requestTimeout: 180000,
   pool: {
     max: 2,
     min: 0,

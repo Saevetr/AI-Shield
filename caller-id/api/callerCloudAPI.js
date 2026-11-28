@@ -64,9 +64,15 @@ async function loadCallerList() {
     pendingRequest = (async () => {
       const list = await getCallerList();
 
+      const version = crypto
+        .createHash("sha256")
+        .update(JSON.stringify(list))
+        .digest("hex");
+
       cachedResult = {
         success: true,
         total: list.length,
+        version,
         updatedAt: new Date().toISOString(),
         data: list
       };

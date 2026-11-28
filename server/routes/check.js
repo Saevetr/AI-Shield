@@ -2,6 +2,16 @@ const express = require("express");
 const router = express.Router();
 const db = require("./db");
 
+const {
+  searchCachedUrls,
+  getCacheStatus
+} = require("../services/url-detection/urlCache");
+
+const {
+  calculateUrlRisk,
+  isGovernmentRecord
+} = require("../services/url-detection/urlRisk");
+
 const normalizePhone = (value) => String(value || "").replace(/\D/g, "");
 const normalizeLineId = (value) => String(value || "").trim();
 const getMemberId = (input) => {
@@ -62,8 +72,8 @@ const buildRiskResponse = ({ type, value, fraudRows, blacklistRows }) => {
     (isScam ? "資料庫中找到相關風險紀錄。" : "目前資料庫中沒有相關風險紀錄。");
   const isPhone = type === "PHONE";
   const safeMessage = isPhone
-    ? "安全！目前資料庫中無此號碼紀錄。"
-    : "安全！目前資料庫中無此 LINE ID 紀錄。";
+    ? "目前查無此號碼相關紀錄，不代表安全，仍請提高警覺。"
+    : "目前查無此 LINE ID 相關紀錄，不代表安全，仍請提高警覺。";
   const riskMessage = isPhone
     ? "注意！此號碼有疑似詐騙紀錄。"
     : "注意！此 LINE ID 有疑似詐騙紀錄。";
@@ -197,17 +207,29 @@ router.post("/analyze-message", async (req, res) => {
        ORDER BY risk_score DESC`,
       [messageText]
     );
-    const [urlRows] = await db.query(
-      `SELECT TOP (20) fraud_id, fraud_value, description, reported_count,
-        source, is_confirmed
-       FROM fraud_database
-       WHERE UPPER(fraud_type) = 'URL'
-         AND fraud_value IS NOT NULL
-         AND LEN(LTRIM(RTRIM(fraud_value))) >= 4
-         AND CHARINDEX(LOWER(LTRIM(RTRIM(fraud_value))), LOWER(?)) > 0
-       ORDER BY is_confirmed DESC, reported_count DESC`,
-      [messageText]
-    );
+    let urlRows;
+    let allUrlRows;
+
+    try {
+      allUrlRows = await searchCachedUrls(messageText);
+      urlRows = [...allUrlRows]
+        .sort((a, b) =>
+          Number(b.is_confirmed || 0) -
+          Number(a.is_confirmed || 0) ||
+          Number(b.reported_count || 0) -
+          Number(a.reported_count || 0)
+        )
+        .slice(0, 20);
+    } catch (error) {
+      console.error("URL index unavailable:", error.message);
+
+      return res.status(503).json({
+        success: false,
+        message: "網址資料庫暫時無法查詢，請稍後再試。"
+      });
+    }
+
+    const urlCacheStatus = getCacheStatus();
     const heuristicGroups = [
       {
         label: "獲利承諾",
@@ -236,7 +258,8 @@ router.post("/analyze-message", async (req, res) => {
       ...new Set(matchedGroups.flatMap((group) => group.matches)),
     ];
     const keywordScore = Math.max(0, ...keywordRows.map((row) => Number(row.risk_score || 0)));
-    const urlScore = urlRows.length > 0 ? calculateDatabaseScore(urlRows) : 0;
+    const urlRisk = calculateUrlRisk(allUrlRows);
+    const urlScore = urlRisk.score;
     const hasExplicitHighRiskPhrase = [
       "保證獲利",
       "穩賺不賠",
@@ -259,12 +282,19 @@ router.post("/analyze-message", async (req, res) => {
       ...keywordRows,
       ...urlRows.map((row) => ({
         keyword: row.fraud_value,
-        reason: row.description || "命中雲端詐騙網址資料庫",
+        reason: isGovernmentRecord(row)
+          ? "曾列入政府涉詐網站公告，不代表目前仍在運作"
+          : row.description || "命中雲端涉詐網址資料庫",
+        source: row.source,
+        description: row.description,
       })),
       ...heuristicMatches,
     ];
     const reasonParts = [
-      urlRows.length > 0 ? "訊息包含雲端資料庫中的高風險網址" : "",
+      urlCacheStatus.stale
+        ? "網址索引暫未更新，本次使用既有資料，未命中不代表安全"
+        : "",
+      ...urlRisk.reasons,
       keywordRows.length > 0 ? "訊息命中風險關鍵字" : "",
       heuristicMatches.length > 0
         ? `命中可疑話術：${matchedGroups
@@ -274,7 +304,7 @@ router.post("/analyze-message", async (req, res) => {
     ].filter(Boolean);
     const message = isScam
       ? "此訊息包含疑似詐騙內容，請勿點擊連結或依指示匯款。"
-      : "目前未發現明顯詐騙內容，仍請留意陌生連結與匯款要求。";
+      : "目前未發現明顯詐騙內容，但不代表安全，仍請留意陌生連結與匯款要求。";
     const detail = {
       isScam,
       level,
@@ -283,6 +313,8 @@ router.post("/analyze-message", async (req, res) => {
       message,
       reason: reasonParts.join("；"),
       matchedKeywords,
+      urlRisk,
+      urlIndexStale: urlCacheStatus.stale,
     };
 
     return res.json({
