@@ -1,3 +1,5 @@
+import { memberFetch } from "../../utils/memberFetch";
+import { API_BASE_URL } from "../../utils/apiConfig";
 import { Ionicons } from "@expo/vector-icons";
 import { Text } from "@/components/app-text";
 import { router, useFocusEffect } from "expo-router";
@@ -14,7 +16,7 @@ import {
 import { getCurrentUser } from "@/utils/auth";
 
 const API_BASE =
-  process.env.EXPO_PUBLIC_API_URL || "https://ai-shield-m68d.onrender.com";
+  API_BASE_URL;
 
 type ReportItem = {
   id: string;
@@ -77,7 +79,7 @@ export default function ReportsScreen() {
         throw new Error("登入資料已失效，請重新登入後查看通報紀錄。");
       }
 
-      const res = await fetch(
+      const res = await memberFetch(
         `${API_BASE}/api/check/reports?userId=${encodeURIComponent(userId)}`,
         { signal: controller.signal }
       );

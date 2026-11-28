@@ -1,3 +1,4 @@
+import { API_BASE_URL, IS_OFFLINE_MODE } from "../utils/apiConfig";
 import { useState } from "react";
 import {
   View,
@@ -62,6 +63,15 @@ export default function Register() {
       return;
     }
 
+    if (IS_OFFLINE_MODE && (
+      password.trim().length < 8 ||
+      password.length > 128 ||
+      password !== password.trim()
+    )) {
+      showError("本機測試密碼須為 8 至 128 碼，前後不可有空白");
+      return;
+    }
+
     if (password.length < 6) {
       showError("密碼至少需要 6 位數");
       return;
@@ -76,16 +86,12 @@ export default function Register() {
       setIsRegistering(true);
 
       const API_URL =
-        process.env.EXPO_PUBLIC_API_URL || "https://ai-shield-m68d.onrender.com";
+        API_BASE_URL;
 
       const registerUrl = `${API_URL}/api/auth/register`;
 
       console.log("REGISTER URL:", registerUrl);
-      console.log("REGISTER BODY:", {
-        username: trimmedUsername,
-        email: trimmedEmail,
-        phone: trimmedPhone,
-      });
+
 
       const res = await fetch(registerUrl, {
         method: "POST",
@@ -102,7 +108,7 @@ export default function Register() {
 
       const rawText = await res.text();
 
-      console.log("REGISTER RAW RESPONSE:", rawText);
+
 
       let result: any;
 
@@ -114,7 +120,7 @@ export default function Register() {
         return;
       }
 
-      console.log("REGISTER RESULT:", result);
+
 
       if (!res.ok || result.success !== true) {
         throw new Error(result.message || "註冊失敗");

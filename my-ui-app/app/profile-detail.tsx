@@ -1,3 +1,5 @@
+import { IS_OFFLINE_MODE } from "../utils/apiConfig";
+import { API_BASE_URL } from "../utils/apiConfig";
 import { Ionicons } from "@expo/vector-icons";
 import { Text, TextInput } from "@/components/app-text";
 import * as ImagePicker from "expo-image-picker";
@@ -53,7 +55,7 @@ type EditableField = "email" | "name" | "phone";
 
 export default function ProfileDetailScreen() {
   const API_URL =
-    process.env.EXPO_PUBLIC_API_URL || "https://ai-shield-m68d.onrender.com";
+    API_BASE_URL;
 
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
@@ -229,6 +231,14 @@ export default function ProfileDetailScreen() {
   };
 
   const handleSaveProfile = async () => {
+    if (IS_OFFLINE_MODE) {
+      Alert.alert(
+        "本機測試模式",
+        "此會員功能暫時不開放。"
+      );
+      return;
+    }
+
     setIsSavingProfile(true);
 
     try {
@@ -329,6 +339,14 @@ export default function ProfileDetailScreen() {
   };
 
   const handleSaveEditableField = async () => {
+    if (IS_OFFLINE_MODE) {
+      Alert.alert(
+        "本機測試模式",
+        "此會員功能暫時不開放。"
+      );
+      return;
+    }
+
     const nextValue = editingValue.trim();
 
     if (!editingField || !nextValue) {
@@ -385,6 +403,14 @@ export default function ProfileDetailScreen() {
   };
 
   const handleVerifyEditableField = async () => {
+    if (IS_OFFLINE_MODE) {
+      Alert.alert(
+        "本機測試模式",
+        "此會員功能暫時不開放。"
+      );
+      return;
+    }
+
     if (verificationCode.trim().length !== 6) {
       Alert.alert("驗證失敗", "請輸入 6 位數驗證碼");
       return;
@@ -433,6 +459,14 @@ export default function ProfileDetailScreen() {
   };
 
   const handleChangePassword = async () => {
+    if (IS_OFFLINE_MODE) {
+      Alert.alert(
+        "本機測試模式",
+        "此會員功能暫時不開放。"
+      );
+      return;
+    }
+
     if (!currentPassword) {
       Alert.alert("修改失敗", "請輸入目前密碼");
       return;
@@ -475,6 +509,14 @@ export default function ProfileDetailScreen() {
   };
 
   const handleDeleteAccount = () => {
+    if (IS_OFFLINE_MODE) {
+      Alert.alert(
+        "本機測試模式",
+        "此會員功能暫時不開放。"
+      );
+      return;
+    }
+
     Alert.alert(
       "確認刪除帳號",
       "此動作無法還原，您的個人資料與紀錄將被永久註銷。是否確定刪除？",
@@ -515,6 +557,14 @@ export default function ProfileDetailScreen() {
   };
 
   const handleBindGoogle = async () => {
+    if (IS_OFFLINE_MODE) {
+      Alert.alert(
+        "本機測試模式",
+        "此會員功能暫時不開放。"
+      );
+      return;
+    }
+
     if (isGoogleBound) return;
     try {
       setIsBinding(true);
@@ -582,6 +632,14 @@ export default function ProfileDetailScreen() {
   };
 
   const handleBindLine = async () => {
+    if (IS_OFFLINE_MODE) {
+      Alert.alert(
+        "本機測試模式",
+        "此會員功能暫時不開放。"
+      );
+      return;
+    }
+
     if (isLineBound) return;
     try {
       setIsBinding(true);

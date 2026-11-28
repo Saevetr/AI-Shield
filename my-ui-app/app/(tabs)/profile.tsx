@@ -1,3 +1,5 @@
+import { memberFetch } from "../../utils/memberFetch";
+import { API_BASE_URL } from "../../utils/apiConfig";
 import { Ionicons } from "@expo/vector-icons";
 import { Text } from "@/components/app-text";
 import { router, useFocusEffect } from "expo-router";
@@ -34,7 +36,7 @@ const showComingSoon = (title: string) => {
 
 export default function ProfileScreen() {
   const API_URL =
-    process.env.EXPO_PUBLIC_API_URL || "https://ai-shield-m68d.onrender.com";
+    API_BASE_URL;
 
   const [profile, setProfile] = useState(DEFAULT_PROFILE);
   const [blacklistCount, setBlacklistCount] = useState<number | string>("--");
@@ -62,7 +64,7 @@ export default function ProfileScreen() {
             return;
           }
           const fetchUrl = `${API_URL}/api/check/blacklist?userId=${encodeURIComponent(uid)}`;
-          const res = await fetch(fetchUrl);
+          const res = await memberFetch(fetchUrl);
           const data = await res.json();
           if (isMounted && data.success && Array.isArray(data.items)) {
             setBlacklistCount(data.items.length);

@@ -1,3 +1,12 @@
+import {
+  API_BASE_URL,
+  IS_OFFLINE_MODE
+} from "../utils/apiConfig";
+
+import {
+  saveOfflineSession,
+  revokeOfflineSession
+} from "../utils/offlineSession";
 import { useCallback, useEffect, useState } from "react";
 import {
   View,
@@ -28,7 +37,7 @@ import { saveProfileAvatar } from "@/utils/profile";
 WebBrowser.maybeCompleteAuthSession();
 
 export default function Login() {
-  const API_URL = process.env.EXPO_PUBLIC_API_URL || "https://ai-shield-m68d.onrender.com";
+  const API_URL = API_BASE_URL;
   const getCurrentFrontendUrl = () => {
     const globalObject = globalThis as any;
 
@@ -95,6 +104,14 @@ export default function Login() {
   }, [API_URL]);
 
   const handleGoogleLogin = async () => {
+    if (IS_OFFLINE_MODE) {
+      Alert.alert(
+        "本機測試模式",
+        "此功能暫時不開放，請使用本機測試帳號。"
+      );
+      return;
+    }
+
     try {
       if (Platform.OS === "web") {
         const provider = new GoogleAuthProvider();
@@ -159,6 +176,14 @@ export default function Login() {
 
   // 📱 LINE 登入處理（Web 走重定向，Expo Go / 原生走 WebBrowser 授權自動返回 App）
   const handleLineLogin = async () => {
+    if (IS_OFFLINE_MODE) {
+      Alert.alert(
+        "本機測試模式",
+        "此功能暫時不開放，請使用本機測試帳號。"
+      );
+      return;
+    }
+
     try {
       const returnUrl = Platform.OS === "web"
         ? `${getCurrentFrontendUrl()}/line-callback`
@@ -229,7 +254,7 @@ export default function Login() {
       const loginUrl = `${API_URL}/api/auth/login`;
 
       console.log("LOGIN URL:", loginUrl);
-      console.log("LOGIN ACCOUNT:", account);
+
 
       const res = await fetch(loginUrl, {
         method: "POST",
@@ -246,7 +271,7 @@ export default function Login() {
 
       const text = await res.text();
 
-      console.log("LOGIN RAW RESPONSE:", text);
+
 
       let result: any;
 
@@ -258,29 +283,39 @@ export default function Login() {
         return;
       }
 
-      console.log("LOGIN RESULT:", result);
+
 
       if (!res.ok || result.success !== true) {
         Alert.alert("登入失敗", result.message || "帳號或密碼錯誤");
         return;
       }
 
-      try {
-        await setLogin(true, result.data);
-        console.log("setLogin success");
-      } catch (loginStateError) {
-        console.log("setLogin failed, continue anyway:", loginStateError);
-      }
-
-      try {
-        const storage = (globalThis as any).localStorage;
-
-        if (storage) {
-          storage.setItem("isLogin", "true");
-          storage.setItem("user", JSON.stringify(result.data));
+      if (IS_OFFLINE_MODE) {
+        if (
+          result.mode !== "offline" ||
+          result.tokenType !== "Bearer"
+        ) {
+          throw new Error("本機登入回傳格式不正確");
         }
-      } catch (storageError) {
-        console.log("localStorage failed:", storageError);
+
+        await saveOfflineSession(
+          result.token,
+          result.expiresAt,
+          result.data?.user_id
+        );
+
+        try {
+          await setLogin(true, result.data);
+        } catch (error) {
+          try {
+            await revokeOfflineSession();
+          } finally {
+            await setLogin(false);
+          }
+          throw error;
+        }
+      } else {
+        await setLogin(true, result.data);
       }
 
       console.log("準備跳轉到 tabs");
@@ -301,6 +336,14 @@ export default function Login() {
   };
 
   const handleForgotPassword = async () => {
+    if (IS_OFFLINE_MODE) {
+      Alert.alert(
+        "本機測試模式",
+        "此功能暫時不開放，請使用本機測試帳號。"
+      );
+      return;
+    }
+
     const targetEmail = resetEmail.trim().toLowerCase();
 
     if (!targetEmail) {

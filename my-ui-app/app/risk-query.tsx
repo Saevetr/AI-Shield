@@ -1,3 +1,6 @@
+import { IS_OFFLINE_MODE } from "../utils/apiConfig";
+import { memberFetch } from "../utils/memberFetch";
+import { API_BASE_URL } from "../utils/apiConfig";
 import { Ionicons } from "@expo/vector-icons";
 import { Text, TextInput } from "@/components/app-text";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -32,7 +35,7 @@ type QueryResult = {
 };
 
 const API_BASE =
-  process.env.EXPO_PUBLIC_API_URL || "https://ai-shield-m68d.onrender.com";
+  API_BASE_URL;
 const STORAGE_KEY_RISK = "risk_query_history";
 
 const riskStyles: Record<
@@ -127,7 +130,7 @@ export default function RiskQueryScreen() {
   useEffect(() => {
     const loadRecords = async () => {
       try {
-        const saved = await AsyncStorage.getItem(STORAGE_KEY_RISK);
+        const saved = (IS_OFFLINE_MODE ? null : await AsyncStorage.getItem(STORAGE_KEY_RISK));
         if (saved) setRecords(JSON.parse(saved));
       } catch (e) {
         console.error("Failed to load records", e);
@@ -142,7 +145,9 @@ export default function RiskQueryScreen() {
       ...records.filter((r) => r.id !== newRecord.id),
     ].slice(0, 8);
     setRecords(nextRecords);
-    await AsyncStorage.setItem(STORAGE_KEY_RISK, JSON.stringify(nextRecords));
+    if (!IS_OFFLINE_MODE) {
+      await AsyncStorage.setItem(STORAGE_KEY_RISK, JSON.stringify(nextRecords));
+    }
   };
 
   const changeMode = (nextMode: QueryMode) => {
@@ -173,7 +178,7 @@ export default function RiskQueryScreen() {
     
     // 檢查該 mode 是否已有結果
     const existingResult = records.find(r => r.kind === targetMode && r.value === normalizedValue);
-    if (existingResult) {
+    if (!IS_OFFLINE_MODE && existingResult) {
        setResult(existingResult);
        return;
     }
@@ -189,7 +194,7 @@ export default function RiskQueryScreen() {
           ? { phone: normalizedValue }
           : { lineId: normalizedValue };
       const currentUser = await getCurrentUser();
-      const response = await fetch(`${API_BASE}/api/check/${endpoint}`, {
+      const response = await memberFetch(`${API_BASE}/api/check/${endpoint}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ...body, userId: currentUser?.user_id || currentUser?.userId || null }),
@@ -286,7 +291,7 @@ export default function RiskQueryScreen() {
         return;
       }
 
-      const response = await fetch(`${API_BASE}/api/check/blacklist`, {
+      const response = await memberFetch(`${API_BASE}/api/check/blacklist`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -325,7 +330,7 @@ export default function RiskQueryScreen() {
         return;
       }
 
-      const response = await fetch(`${API_BASE}/api/check/report`, {
+      const response = await memberFetch(`${API_BASE}/api/check/report`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         signal: controller.signal,

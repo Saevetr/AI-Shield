@@ -1,3 +1,5 @@
+import { IS_OFFLINE_MODE } from "../utils/apiConfig";
+import { API_BASE_URL } from "../utils/apiConfig";
 ﻿import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
@@ -60,6 +62,14 @@ export default function ResetPasswordScreen() {
   }, [oobCode]);
 
   const handleResetPassword = async () => {
+    if (IS_OFFLINE_MODE) {
+      Alert.alert(
+        "本機測試模式",
+        "此會員功能暫時不開放。"
+      );
+      return;
+    }
+
     if (!oobCode) return;
 
     if (newPassword.length < 8) {
@@ -79,7 +89,7 @@ export default function ResetPasswordScreen() {
       await confirmPasswordReset(auth, oobCode, newPassword);
 
       // 2. ⭐️ 同步通知你的 Render 後端更新 MySQL 資料庫中的密碼
-      const API_URL = process.env.EXPO_PUBLIC_API_URL || "https://ai-shield-m68d.onrender.com";
+      const API_URL = API_BASE_URL;
       const syncRes = await fetch(`${API_URL}/api/auth/sync-password`, {
         method: "POST",
         headers: {
