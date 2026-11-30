@@ -57,10 +57,10 @@ function getCallerType(description) {
     .trim();
 
   const labels = {
-    "詐騙": "AI Shield－疑似詐騙",
-    "騷擾": "AI Shield－疑似騷擾",
-    "貸款": "AI Shield－貸款相關",
-    "推銷": "AI Shield－疑似推銷"
+    "詐騙": "疑似詐騙｜勿匯款",
+    "騷擾": "疑似騷擾｜慎接聽",
+    "貸款": "貸款相關｜勿給個資",
+    "推銷": "疑似推銷｜慎接聽"
   };
 
   return labels[firstTag] || null;

@@ -522,6 +522,112 @@ export default function CallerIDScreen() {
         )}
 
         <View style={styles.guide}>
+          <Text style={styles.guideTitle}>
+            接到可疑的陌生電話？
+          </Text>
+
+          <Text style={styles.guideText}>
+            即使電話不在辨識名單中，也可以主動查詢，
+            或提供對方的話術讓 AI 協助分析。
+          </Text>
+
+          <TouchableOpacity
+            style={styles.secondaryButton}
+            onPress={() => router.push("/risk-query")}
+          >
+            <Ionicons
+              name="call-outline"
+              size={22}
+              color="#477B62"
+            />
+            <Text style={styles.secondaryButtonText}>
+              查詢可疑電話號碼
+            </Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={styles.primaryButton}
+            onPress={() => router.push("/(tabs)/chat")}
+          >
+            <Ionicons
+              name="chatbubble-ellipses-outline"
+              size={22}
+              color="#fff"
+            />
+            <Text style={styles.primaryButtonText}>
+              AI 來電話術分析
+            </Text>
+          </TouchableOpacity>
+
+          <Text style={styles.guideText}>
+            請自行輸入或描述對方的通話內容，
+            本功能不會自動監聽或錄製電話。
+          </Text>
+        </View>
+
+        <View style={styles.guide}>
+          <Text style={styles.guideTitle}>
+            親友守護
+          </Text>
+
+          <Text style={styles.guideText}>
+            透過 LINE 官方帳號建立親友配對。
+            當提交的圖片被 AI 判定為高風險時，
+            系統可通知已同意接收提醒的親友。
+          </Text>
+
+          <TouchableOpacity
+            style={styles.primaryButton}
+            onPress={async () => {
+              try {
+                await Linking.openURL(
+                  "https://lin.ee/u1DovSF"
+                );
+              } catch {
+                Alert.alert(
+                  "無法開啟 LINE",
+                  "請稍後再試，或搜尋麥騙 AI Shield 官方帳號。"
+                );
+              }
+            }}
+          >
+            <Ionicons
+              name="people-outline"
+              size={22}
+              color="#fff"
+            />
+            <Text style={styles.primaryButtonText}>
+              前往 LINE 設定親友守護
+            </Text>
+          </TouchableOpacity>
+
+          <Text style={styles.guideText}>
+            1. 加入 LINE 官方帳號，輸入「建立守護」。
+          </Text>
+
+          <Text style={styles.guideText}>
+            2. 閱讀分享說明後，輸入「同意建立守護」取得配對碼。
+          </Text>
+
+          <Text style={styles.guideText}>
+            3. 親友輸入「同意守護」及六位數配對碼，取得確認碼。
+          </Text>
+
+          <Text style={styles.guideText}>
+            4. 原使用者輸入「確認守護」及親友提供的確認碼，完成配對。
+          </Text>
+
+          <Text style={styles.guideText}>
+            5. 雙方皆可輸入「守護狀態」查詢，或輸入「解除守護」停止通知。
+          </Text>
+
+          <Text style={styles.warning}>
+            目前為展示版，服務重啟後需重新配對。
+            不會自動監聽電話或分享私人聊天內容。
+          </Text>
+        </View>
+
+        <View style={styles.guide}>
           <Text style={styles.guideTitle}>使用說明</Text>
 
           <Text style={styles.guideText}>

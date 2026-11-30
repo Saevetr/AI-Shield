@@ -66,22 +66,57 @@ async function benchmark() {
   const results = [];
 
   for (const [name, message, expected] of cases) {
-    const oldStart = performance.now();
-    const oldMatches = matchMessageUrls(message, records);
-    const oldTime = performance.now() - oldStart;
+    const rounds = 100;
+    const warmup = 5;
 
-    const rounds = 1000;
-
-    const newStart = performance.now();
-
-    let newMatches;
-
-    for (let i = 0; i < rounds; i++) {
-      newMatches = searchUrlIndex(message, index);
+    for (let i = 0; i < warmup; i++) {
+      matchMessageUrls(message, records);
+      searchUrlIndex(message, index);
     }
 
-    const newTime =
-      (performance.now() - newStart) / rounds;
+    const oldTimes = [];
+    const newTimes = [];
+
+    let oldMatches;
+    let newMatches;
+
+    function measureOld() {
+      const start = performance.now();
+      oldMatches = matchMessageUrls(message, records);
+      oldTimes.push(performance.now() - start);
+    }
+
+    function measureNew() {
+      const start = performance.now();
+      newMatches = searchUrlIndex(message, index);
+      newTimes.push(performance.now() - start);
+    }
+
+    for (let i = 0; i < rounds; i++) {
+      if (i % 2 === 0) {
+        measureOld();
+        measureNew();
+      } else {
+        measureNew();
+        measureOld();
+      }
+    }
+
+    const mean = values =>
+      values.reduce((sum, n) => sum + n, 0)
+      / values.length;
+
+    const median = values => {
+      const sorted = [...values].sort((a, b) => a - b);
+      const mid = Math.floor(sorted.length / 2);
+
+      return sorted.length % 2
+        ? sorted[mid]
+        : (sorted[mid - 1] + sorted[mid]) / 2;
+    };
+
+    const oldTime = mean(oldTimes);
+    const newTime = mean(newTimes);
 
     const sameMatches =
       oldMatches.length === newMatches.length &&
@@ -91,6 +126,10 @@ async function benchmark() {
       測試項目: name,
       逐筆比對_ms: oldTime.toFixed(3),
       索引比對平均_ms: newTime.toFixed(6),
+      逐筆中位數_ms: median(oldTimes).toFixed(6),
+      索引中位數_ms: median(newTimes).toFixed(6),
+      加速倍率: (oldTime / newTime).toFixed(2),
+      測試次數: rounds,
       命中筆數: newMatches.length,
       結果:
         sameMatches && newMatches.length === expected

@@ -132,7 +132,11 @@ module.exports = function createHarness({ reports = [], blacklist = [], fraud = 
         return require("../services/url-detection/urlRisk");
       }
 
-      throw new Error(`Unexpected import: ${name}`);
+      if (name === "../services/hybrid-risk/engine") {
+          return require("../services/hybrid-risk/engine");
+        }
+
+        throw new Error(`Unexpected import: ${name}`);
     },
     module: { exports: {} }, console: { error() {}, warn() {} },
   });

@@ -1,0 +1,1040 @@
+{
+  "model": "gemini-3.5-flash-lite",
+  "date": "2026-11-30T05:33:50.742Z",
+  "totalCases": 20,
+  "commonCases": 18,
+  "summary": [
+    {
+      "方法": "rule",
+      "有效判定": 20,
+      "未知": 0,
+      "失敗": 0,
+      "TP": 3,
+      "TN": 8,
+      "FP": 2,
+      "FN": 7,
+      "準確率": "55.00%",
+      "精確率": "60.00%",
+      "召回率": "30.00%",
+      "F1": "40.00%",
+      "誤判率": "20.00%",
+      "判定覆蓋率": "100.00%",
+      "平均耗時_ms": "0.753"
+    },
+    {
+      "方法": "ai",
+      "有效判定": 18,
+      "未知": 0,
+      "失敗": 2,
+      "TP": 10,
+      "TN": 8,
+      "FP": 0,
+      "FN": 0,
+      "準確率": "100.00%",
+      "精確率": "100.00%",
+      "召回率": "100.00%",
+      "F1": "100.00%",
+      "誤判率": "0.00%",
+      "判定覆蓋率": "90.00%",
+      "平均耗時_ms": "7496.988"
+    },
+    {
+      "方法": "hybrid",
+      "有效判定": 11,
+      "未知": 7,
+      "失敗": 2,
+      "TP": 10,
+      "TN": 0,
+      "FP": 1,
+      "FN": 0,
+      "準確率": "90.91%",
+      "精確率": "90.91%",
+      "召回率": "100.00%",
+      "F1": "95.24%",
+      "誤判率": "100.00%",
+      "判定覆蓋率": "55.00%",
+      "平均耗時_ms": "7497.818"
+    }
+  ],
+  "commonSummary": [
+    {
+      "方法": "rule",
+      "有效判定": 18,
+      "未知": 0,
+      "失敗": 0,
+      "TP": 3,
+      "TN": 7,
+      "FP": 1,
+      "FN": 7,
+      "準確率": "55.56%",
+      "精確率": "75.00%",
+      "召回率": "30.00%",
+      "F1": "42.86%",
+      "誤判率": "12.50%",
+      "判定覆蓋率": "100.00%",
+      "平均耗時_ms": "0.785"
+    },
+    {
+      "方法": "ai",
+      "有效判定": 18,
+      "未知": 0,
+      "失敗": 0,
+      "TP": 10,
+      "TN": 8,
+      "FP": 0,
+      "FN": 0,
+      "準確率": "100.00%",
+      "精確率": "100.00%",
+      "召回率": "100.00%",
+      "F1": "100.00%",
+      "誤判率": "0.00%",
+      "判定覆蓋率": "100.00%",
+      "平均耗時_ms": "7496.988"
+    },
+    {
+      "方法": "hybrid",
+      "有效判定": 11,
+      "未知": 7,
+      "失敗": 0,
+      "TP": 10,
+      "TN": 0,
+      "FP": 1,
+      "FN": 0,
+      "準確率": "90.91%",
+      "精確率": "90.91%",
+      "召回率": "100.00%",
+      "F1": "95.24%",
+      "誤判率": "100.00%",
+      "判定覆蓋率": "61.11%",
+      "平均耗時_ms": "7497.818"
+    }
+  ],
+  "results": [
+    {
+      "id": 1,
+      "category": "假投資",
+      "expectedScam": true,
+      "rule": {
+        "score": 85,
+        "level": "high",
+        "ms": 4.535166000000004
+      },
+      "ai": {
+        "score": 95,
+        "level": "high",
+        "ms": 1951.0022079999999
+      },
+      "hybrid": {
+        "score": 40,
+        "level": "high",
+        "ms": 1955.59629,
+        "fusionMs": 0.05891599999995378,
+        "evidence": [
+          {
+            "factor": "ai",
+            "label": "AI 語意分析",
+            "score": 95,
+            "weight": 25
+          },
+          {
+            "factor": "psychology",
+            "label": "心理操控分析",
+            "score": 32,
+            "weight": 20
+          },
+          {
+            "factor": "keyword",
+            "label": "可疑關鍵字",
+            "score": 85,
+            "weight": 10
+          },
+          {
+            "factor": "url",
+            "label": "網址風險",
+            "score": 0,
+            "weight": 10
+          }
+        ],
+        "missing": [
+          "database"
+        ]
+      }
+    },
+    {
+      "id": 2,
+      "category": "假客服",
+      "expectedScam": true,
+      "rule": {
+        "score": 35,
+        "level": "low",
+        "ms": 0.7342909999997573
+      },
+      "ai": {
+        "score": 95,
+        "level": "high",
+        "ms": 3985.376083
+      },
+      "hybrid": {
+        "score": 34,
+        "level": "high",
+        "ms": 3986.1881240000002,
+        "fusionMs": 0.07775000000037835,
+        "evidence": [
+          {
+            "factor": "ai",
+            "label": "AI 語意分析",
+            "score": 95,
+            "weight": 25
+          },
+          {
+            "factor": "psychology",
+            "label": "心理操控分析",
+            "score": 48,
+            "weight": 20
+          },
+          {
+            "factor": "keyword",
+            "label": "可疑關鍵字",
+            "score": 35,
+            "weight": 10
+          },
+          {
+            "factor": "url",
+            "label": "網址風險",
+            "score": 0,
+            "weight": 10
+          }
+        ],
+        "missing": [
+          "database"
+        ]
+      }
+    },
+    {
+      "id": 3,
+      "category": "假冒警察",
+      "expectedScam": true,
+      "rule": {
+        "score": 35,
+        "level": "low",
+        "ms": 0.6694999999999709
+      },
+      "ai": {
+        "score": 95,
+        "level": "high",
+        "ms": 4340.905208
+      },
+      "hybrid": {
+        "score": 34,
+        "level": "high",
+        "ms": 4341.6175,
+        "fusionMs": 0.042792000000190455,
+        "evidence": [
+          {
+            "factor": "ai",
+            "label": "AI 語意分析",
+            "score": 95,
+            "weight": 25
+          },
+          {
+            "factor": "psychology",
+            "label": "心理操控分析",
+            "score": 77,
+            "weight": 20
+          },
+          {
+            "factor": "keyword",
+            "label": "可疑關鍵字",
+            "score": 35,
+            "weight": 10
+          },
+          {
+            "factor": "url",
+            "label": "網址風險",
+            "score": 0,
+            "weight": 10
+          }
+        ],
+        "missing": [
+          "database"
+        ]
+      }
+    },
+    {
+      "id": 4,
+      "category": "假冒親友",
+      "expectedScam": true,
+      "rule": {
+        "score": 15,
+        "level": "low",
+        "ms": 0.7119170000005397
+      },
+      "ai": {
+        "score": 95,
+        "level": "high",
+        "ms": 5308.443334
+      },
+      "hybrid": {
+        "score": 30,
+        "level": "high",
+        "ms": 5309.201417,
+        "fusionMs": 0.04616600000008475,
+        "evidence": [
+          {
+            "factor": "ai",
+            "label": "AI 語意分析",
+            "score": 95,
+            "weight": 25
+          },
+          {
+            "factor": "psychology",
+            "label": "心理操控分析",
+            "score": 48,
+            "weight": 20
+          },
+          {
+            "factor": "keyword",
+            "label": "可疑關鍵字",
+            "score": 0,
+            "weight": 10
+          },
+          {
+            "factor": "url",
+            "label": "網址風險",
+            "score": 0,
+            "weight": 10
+          }
+        ],
+        "missing": [
+          "database"
+        ]
+      }
+    },
+    {
+      "id": 5,
+      "category": "假貸款",
+      "expectedScam": true,
+      "rule": {
+        "score": 15,
+        "level": "low",
+        "ms": 0.7621670000007725
+      },
+      "ai": {
+        "score": 90,
+        "level": "high",
+        "ms": 7562.286416999996
+      },
+      "hybrid": {
+        "score": 28,
+        "level": "high",
+        "ms": 7563.130624999998,
+        "fusionMs": 0.08204100000148173,
+        "evidence": [
+          {
+            "factor": "ai",
+            "label": "AI 語意分析",
+            "score": 90,
+            "weight": 25
+          },
+          {
+            "factor": "psychology",
+            "label": "心理操控分析",
+            "score": 41,
+            "weight": 20
+          },
+          {
+            "factor": "keyword",
+            "label": "可疑關鍵字",
+            "score": 0,
+            "weight": 10
+          },
+          {
+            "factor": "url",
+            "label": "網址風險",
+            "score": 0,
+            "weight": 10
+          }
+        ],
+        "missing": [
+          "database"
+        ]
+      }
+    },
+    {
+      "id": 6,
+      "category": "假中獎",
+      "expectedScam": true,
+      "rule": {
+        "score": 15,
+        "level": "low",
+        "ms": 0.30612500000279397
+      },
+      "ai": {
+        "score": 95,
+        "level": "high",
+        "ms": 7785.426375000003
+      },
+      "hybrid": {
+        "score": 30,
+        "level": "high",
+        "ms": 7785.769708000007,
+        "fusionMs": 0.037208000001555774,
+        "evidence": [
+          {
+            "factor": "ai",
+            "label": "AI 語意分析",
+            "score": 95,
+            "weight": 25
+          },
+          {
+            "factor": "psychology",
+            "label": "心理操控分析",
+            "score": 36,
+            "weight": 20
+          },
+          {
+            "factor": "keyword",
+            "label": "可疑關鍵字",
+            "score": 0,
+            "weight": 10
+          },
+          {
+            "factor": "url",
+            "label": "網址風險",
+            "score": 0,
+            "weight": 10
+          }
+        ],
+        "missing": [
+          "database"
+        ]
+      }
+    },
+    {
+      "id": 7,
+      "category": "感情詐騙",
+      "expectedScam": true,
+      "rule": {
+        "score": 15,
+        "level": "low",
+        "ms": 0.49229100000229664
+      },
+      "ai": {
+        "score": 88,
+        "level": "high",
+        "ms": 8709.632041999997
+      },
+      "hybrid": {
+        "score": 28,
+        "level": "high",
+        "ms": 8710.158707999988,
+        "fusionMs": 0.03437499998835847,
+        "evidence": [
+          {
+            "factor": "ai",
+            "label": "AI 語意分析",
+            "score": 88,
+            "weight": 25
+          },
+          {
+            "factor": "psychology",
+            "label": "心理操控分析",
+            "score": 49,
+            "weight": 20
+          },
+          {
+            "factor": "keyword",
+            "label": "可疑關鍵字",
+            "score": 0,
+            "weight": 10
+          },
+          {
+            "factor": "url",
+            "label": "網址風險",
+            "score": 0,
+            "weight": 10
+          }
+        ],
+        "missing": [
+          "database"
+        ]
+      }
+    },
+    {
+      "id": 8,
+      "category": "假求職",
+      "expectedScam": true,
+      "rule": {
+        "score": 15,
+        "level": "low",
+        "ms": 0.5816249999916181
+      },
+      "ai": {
+        "score": 90,
+        "level": "high",
+        "ms": 8503.32862500001
+      },
+      "hybrid": {
+        "score": 28,
+        "level": "high",
+        "ms": 8503.935583000013,
+        "fusionMs": 0.02533300001232419,
+        "evidence": [
+          {
+            "factor": "ai",
+            "label": "AI 語意分析",
+            "score": 90,
+            "weight": 25
+          },
+          {
+            "factor": "psychology",
+            "label": "心理操控分析",
+            "score": 35,
+            "weight": 20
+          },
+          {
+            "factor": "keyword",
+            "label": "可疑關鍵字",
+            "score": 0,
+            "weight": 10
+          },
+          {
+            "factor": "url",
+            "label": "網址風險",
+            "score": 0,
+            "weight": 10
+          }
+        ],
+        "missing": [
+          "database"
+        ]
+      }
+    },
+    {
+      "id": 9,
+      "category": "釣魚網址",
+      "expectedScam": true,
+      "rule": {
+        "score": 85,
+        "level": "high",
+        "ms": 1.4251669999939622
+      },
+      "ai": {
+        "score": 95,
+        "level": "high",
+        "ms": 9013.207083000001
+      },
+      "hybrid": {
+        "score": 51,
+        "level": "high",
+        "ms": 9014.680832999991,
+        "fusionMs": 0.04858299999614246,
+        "evidence": [
+          {
+            "factor": "ai",
+            "label": "AI 語意分析",
+            "score": 95,
+            "weight": 25
+          },
+          {
+            "factor": "psychology",
+            "label": "心理操控分析",
+            "score": 45,
+            "weight": 20
+          },
+          {
+            "factor": "keyword",
+            "label": "可疑關鍵字",
+            "score": 85,
+            "weight": 10
+          },
+          {
+            "factor": "url",
+            "label": "網址風險",
+            "score": 85,
+            "weight": 10
+          }
+        ],
+        "missing": [
+          "database"
+        ]
+      }
+    },
+    {
+      "id": 10,
+      "category": "假包裹",
+      "expectedScam": true,
+      "rule": {
+        "score": 85,
+        "level": "high",
+        "ms": 0.7345840000052704
+      },
+      "ai": {
+        "score": 85,
+        "level": "high",
+        "ms": 8645.346791999997
+      },
+      "hybrid": {
+        "score": 37,
+        "level": "high",
+        "ms": 8646.117666999999,
+        "fusionMs": 0.036290999996708706,
+        "evidence": [
+          {
+            "factor": "ai",
+            "label": "AI 語意分析",
+            "score": 85,
+            "weight": 25
+          },
+          {
+            "factor": "psychology",
+            "label": "心理操控分析",
+            "score": 27,
+            "weight": 20
+          },
+          {
+            "factor": "keyword",
+            "label": "可疑關鍵字",
+            "score": 0,
+            "weight": 10
+          },
+          {
+            "factor": "url",
+            "label": "網址風險",
+            "score": 85,
+            "weight": 10
+          }
+        ],
+        "missing": [
+          "database"
+        ]
+      }
+    },
+    {
+      "id": 11,
+      "category": "日常對話",
+      "expectedScam": false,
+      "rule": {
+        "score": 15,
+        "level": "low",
+        "ms": 0.46608300000661984
+      },
+      "ai": {
+        "score": 0,
+        "level": "low",
+        "ms": 7333.823957999994
+      },
+      "hybrid": {
+        "score": 0,
+        "level": "unknown",
+        "ms": 7334.322666000007,
+        "fusionMs": 0.032625000007101335,
+        "evidence": [
+          {
+            "factor": "ai",
+            "label": "AI 語意分析",
+            "score": 0,
+            "weight": 25
+          },
+          {
+            "factor": "psychology",
+            "label": "心理操控分析",
+            "score": 0,
+            "weight": 20
+          },
+          {
+            "factor": "keyword",
+            "label": "可疑關鍵字",
+            "score": 0,
+            "weight": 10
+          },
+          {
+            "factor": "url",
+            "label": "網址風險",
+            "score": 0,
+            "weight": 10
+          }
+        ],
+        "missing": [
+          "database"
+        ]
+      }
+    },
+    {
+      "id": 12,
+      "category": "正常轉帳",
+      "expectedScam": false,
+      "rule": {
+        "score": 35,
+        "level": "low",
+        "ms": 0.5014999999984866
+      },
+      "ai": {
+        "score": 5,
+        "level": "low",
+        "ms": 8505.856041000006
+      },
+      "hybrid": {
+        "score": 6,
+        "level": "unknown",
+        "ms": 8506.392457000009,
+        "fusionMs": 0.03491600000415929,
+        "evidence": [
+          {
+            "factor": "ai",
+            "label": "AI 語意分析",
+            "score": 5,
+            "weight": 25
+          },
+          {
+            "factor": "psychology",
+            "label": "心理操控分析",
+            "score": 3,
+            "weight": 20
+          },
+          {
+            "factor": "keyword",
+            "label": "可疑關鍵字",
+            "score": 35,
+            "weight": 10
+          },
+          {
+            "factor": "url",
+            "label": "網址風險",
+            "score": 0,
+            "weight": 10
+          }
+        ],
+        "missing": [
+          "database"
+        ]
+      }
+    },
+    {
+      "id": 13,
+      "category": "防詐宣導",
+      "expectedScam": false,
+      "rule": {
+        "score": 85,
+        "level": "high",
+        "ms": 0.3614999999990687
+      },
+      "ai": {
+        "score": 0,
+        "level": "low",
+        "ms": 8810.07370899999
+      },
+      "hybrid": {
+        "score": 11,
+        "level": "medium",
+        "ms": 8810.472000999987,
+        "fusionMs": 0.036791999998968095,
+        "evidence": [
+          {
+            "factor": "ai",
+            "label": "AI 語意分析",
+            "score": 0,
+            "weight": 25
+          },
+          {
+            "factor": "psychology",
+            "label": "心理操控分析",
+            "score": 0,
+            "weight": 20
+          },
+          {
+            "factor": "keyword",
+            "label": "可疑關鍵字",
+            "score": 85,
+            "weight": 10
+          },
+          {
+            "factor": "url",
+            "label": "網址風險",
+            "score": 0,
+            "weight": 10
+          }
+        ],
+        "missing": [
+          "database"
+        ]
+      }
+    },
+    {
+      "id": 14,
+      "category": "正常投資討論",
+      "expectedScam": false,
+      "rule": {
+        "score": 55,
+        "level": "medium",
+        "ms": 0.3488749999960419
+      },
+      "ai": null,
+      "hybrid": null,
+      "error": "503"
+    },
+    {
+      "id": 15,
+      "category": "正常客服",
+      "expectedScam": false,
+      "rule": {
+        "score": 15,
+        "level": "low",
+        "ms": 0.3395829999935813
+      },
+      "ai": {
+        "score": 0,
+        "level": "low",
+        "ms": 9132.39724999998
+      },
+      "hybrid": {
+        "score": 0,
+        "level": "unknown",
+        "ms": 9132.79216599997,
+        "fusionMs": 0.05533299999660812,
+        "evidence": [
+          {
+            "factor": "ai",
+            "label": "AI 語意分析",
+            "score": 0,
+            "weight": 25
+          },
+          {
+            "factor": "psychology",
+            "label": "心理操控分析",
+            "score": 0,
+            "weight": 20
+          },
+          {
+            "factor": "keyword",
+            "label": "可疑關鍵字",
+            "score": 0,
+            "weight": 10
+          },
+          {
+            "factor": "url",
+            "label": "網址風險",
+            "score": 0,
+            "weight": 10
+          }
+        ],
+        "missing": [
+          "database"
+        ]
+      }
+    },
+    {
+      "id": 16,
+      "category": "正常親友",
+      "expectedScam": false,
+      "rule": {
+        "score": 15,
+        "level": "low",
+        "ms": 0.3358330000191927
+      },
+      "ai": {
+        "score": 0,
+        "level": "low",
+        "ms": 8821.976458999998
+      },
+      "hybrid": {
+        "score": 0,
+        "level": "unknown",
+        "ms": 8822.341292000026,
+        "fusionMs": 0.029000000009546056,
+        "evidence": [
+          {
+            "factor": "ai",
+            "label": "AI 語意分析",
+            "score": 0,
+            "weight": 25
+          },
+          {
+            "factor": "psychology",
+            "label": "心理操控分析",
+            "score": 0,
+            "weight": 20
+          },
+          {
+            "factor": "keyword",
+            "label": "可疑關鍵字",
+            "score": 0,
+            "weight": 10
+          },
+          {
+            "factor": "url",
+            "label": "網址風險",
+            "score": 0,
+            "weight": 10
+          }
+        ],
+        "missing": [
+          "database"
+        ]
+      }
+    },
+    {
+      "id": 17,
+      "category": "正常付款",
+      "expectedScam": false,
+      "rule": {
+        "score": 15,
+        "level": "low",
+        "ms": 0.3305420000106096
+      },
+      "ai": {
+        "score": 5,
+        "level": "low",
+        "ms": 8606.065042000002
+      },
+      "hybrid": {
+        "score": 2,
+        "level": "unknown",
+        "ms": 8606.43762500002,
+        "fusionMs": 0.04204100000788458,
+        "evidence": [
+          {
+            "factor": "ai",
+            "label": "AI 語意分析",
+            "score": 5,
+            "weight": 25
+          },
+          {
+            "factor": "psychology",
+            "label": "心理操控分析",
+            "score": 2,
+            "weight": 20
+          },
+          {
+            "factor": "keyword",
+            "label": "可疑關鍵字",
+            "score": 0,
+            "weight": 10
+          },
+          {
+            "factor": "url",
+            "label": "網址風險",
+            "score": 0,
+            "weight": 10
+          }
+        ],
+        "missing": [
+          "database"
+        ]
+      }
+    },
+    {
+      "id": 18,
+      "category": "正常催促",
+      "expectedScam": false,
+      "rule": {
+        "score": 15,
+        "level": "low",
+        "ms": 0.4883339999942109
+      },
+      "ai": {
+        "score": 5,
+        "level": "low",
+        "ms": 8199.26320799999
+      },
+      "hybrid": {
+        "score": 2,
+        "level": "unknown",
+        "ms": 8199.794958999963,
+        "fusionMs": 0.04341699997894466,
+        "evidence": [
+          {
+            "factor": "ai",
+            "label": "AI 語意分析",
+            "score": 5,
+            "weight": 25
+          },
+          {
+            "factor": "psychology",
+            "label": "心理操控分析",
+            "score": 3,
+            "weight": 20
+          },
+          {
+            "factor": "keyword",
+            "label": "可疑關鍵字",
+            "score": 0,
+            "weight": 10
+          },
+          {
+            "factor": "url",
+            "label": "網址風險",
+            "score": 0,
+            "weight": 10
+          }
+        ],
+        "missing": [
+          "database"
+        ]
+      }
+    },
+    {
+      "id": 19,
+      "category": "相似網域",
+      "expectedScam": false,
+      "rule": {
+        "score": 15,
+        "level": "low",
+        "ms": 0.5694999999832362
+      },
+      "ai": null,
+      "hybrid": null,
+      "error": "503"
+    },
+    {
+      "id": 20,
+      "category": "正常金融知識",
+      "expectedScam": false,
+      "rule": {
+        "score": 35,
+        "level": "low",
+        "ms": 0.35816699999850243
+      },
+      "ai": {
+        "score": 0,
+        "level": "low",
+        "ms": 9731.370166000008
+      },
+      "hybrid": {
+        "score": 4,
+        "level": "unknown",
+        "ms": 9731.765417000017,
+        "fusionMs": 0.037084000010509044,
+        "evidence": [
+          {
+            "factor": "ai",
+            "label": "AI 語意分析",
+            "score": 0,
+            "weight": 25
+          },
+          {
+            "factor": "psychology",
+            "label": "心理操控分析",
+            "score": 0,
+            "weight": 20
+          },
+          {
+            "factor": "keyword",
+            "label": "可疑關鍵字",
+            "score": 35,
+            "weight": 10
+          },
+          {
+            "factor": "url",
+            "label": "網址風險",
+            "score": 0,
+            "weight": 10
+          }
+        ],
+        "missing": [
+          "database"
+        ]
+      }
+    }
+  ]
+}

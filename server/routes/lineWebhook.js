@@ -2,10 +2,44 @@
 const express = require("express");
 const sharp = require("sharp");
 const { calculateRisk } = require("../risk-scoring");
+const { calculateHybridRisk } = require("../services/hybrid-risk/engine");
 const line = require("@line/bot-sdk");
 const fraudKnowledge = require("../data/fraudKnowledge");
 
 const router = express.Router();
+
+const {
+    createGuardianService
+} = require("../services/guardian/service");
+
+const guardian = createGuardianService();
+const guardianAttempts = new Map();
+
+function allowGuardianAttempt(userId) {
+    const now = Date.now();
+    const window = 10 * 60 * 1000;
+
+    for (const [key, value] of guardianAttempts) {
+        if (now - value.start >= window) {
+            guardianAttempts.delete(key);
+        }
+    }
+
+    if (!guardianAttempts.has(userId) &&
+        guardianAttempts.size >= 10000) {
+        return false;
+    }
+
+    const record = guardianAttempts.get(userId) ||
+        { start: now, count: 0 };
+
+    if (record.count >= 5) return false;
+
+    record.count++;
+    guardianAttempts.set(userId, record);
+
+    return true;
+}
 
 const config = {
     channelSecret: process.env.LINE_CHANNEL_SECRET,
@@ -528,6 +562,9 @@ function formatAIReport(result, mediaType) {
                     quote: Array.from(data.quote).slice(0, 80).join(""),
                     alert: Array.from(data.alert).slice(0, 50).join(""),
                     signals: risk.signals,
+                    hybridRisk: calculateHybridRisk({
+                        features: data.features
+                    }),
                     overallScore: risk.overallScore,
                     riskLevel: risk.riskLevel,
                     strongEvidence: risk.strongEvidence,
@@ -765,6 +802,7 @@ function getHelp() {
         "例如：LINE ID test123\n\n" +
         "🔗 網址查詢\n直接傳送可疑網址。\n\n" +
         "📚 防詐知識\n輸入「防詐知識」。\n\n" +
+        "👪 親友守護\n輸入「親友守護」查看配對方式。\n\n" +
         "📱 麥騙 AI Shield APP\n" +
         "點選下方「開啟麥騙 APP」，體驗更多完整的防詐功能。\n\n" +
         "請勿傳送密碼、驗證碼或敏感個資。\n" +
@@ -1286,6 +1324,23 @@ async function confirmLineId(event, lineId) {
 
 
 async function handleEvent(event) {
+    if (
+        event.mode === "standby" ||
+        event.deliveryContext?.isRedelivery
+    ) {
+        return;
+    }
+
+    if (
+        event.type === "unfollow" &&
+        event.source?.type === "user" &&
+        event.source?.userId
+    ) {
+        guardian.unlink(event.source.userId);
+        clearUserState(event.source.userId);
+        return;
+    }
+
         // 新增好友歡迎訊息（目前僅限個人測試）
     if (event.type === "follow") {
         if (
@@ -1347,6 +1402,11 @@ async function handleEvent(event) {
             clearUserState(userId);
             title = "AI 圖片分析";
 
+            const guardianToken =
+                process.env.GUARDIAN_DEMO_ENABLED === "true"
+                    ? guardian.getPairToken(userId)
+                    : null;
+
             try {
                 await client.replyMessage({
                     replyToken: event.replyToken,
@@ -1384,6 +1444,7 @@ async function handleEvent(event) {
 
                 console.log("LINE 圖片分析結果推播成功");
 
+
             } catch (error) {
                 console.error(
                     "LINE 圖片分析卡片推播失敗",
@@ -1406,6 +1467,26 @@ async function handleEvent(event) {
                 }
             }
 
+                const notification =
+                    await guardian.notifyHighRisk(
+                        userId,
+                        content,
+                        async (recipient, text) => {
+                            await client.pushMessage({
+                                to: recipient,
+                                messages: [{
+                                    type: "text",
+                                    text
+                                }]
+                            });
+                        },
+                        guardianToken
+                    );
+
+                if (notification.failed) {
+                    console.warn("親友守護通知傳送失敗");
+                }
+
             return;
 
         // 語音分析
@@ -1417,6 +1498,160 @@ async function handleEvent(event) {
         // 文字訊息
         } else if (message.type === "text") {
             const text = message.text.trim();
+
+            const guardianCommand =
+                ["親友守護", "建立守護", "同意建立守護",
+                 "守護狀態"].includes(text) ||
+                text.startsWith("同意守護") ||
+                text.startsWith("確認守護");
+
+            if (
+                guardianCommand &&
+                process.env.GUARDIAN_DEMO_ENABLED !== "true"
+            ) {
+                return reply(
+                    event,
+                    "親友守護",
+                    "目前親友守護功能尚未開放。"
+                );
+            }
+
+            if (text === "親友守護") {
+                clearUserState(userId);
+
+                return reply(
+                    event,
+                    "親友守護",
+                    "輸入「建立守護」閱讀分享說明。\n" +
+                    "輸入「同意建立守護」取得配對碼。\n" +
+                    "親友輸入「同意守護 配對碼」接受通知。\n" +
+                    "取得親友的確認碼後，輸入「確認守護 確認碼」完成配對。\n" +
+                    "輸入「守護狀態」查看設定。\n" +
+                    "輸入「解除守護」停止通知。\n\n" +
+                    "目前為展示版，服務重啟後需重新配對。"
+                );
+            }
+
+            if (text === "建立守護") {
+                return reply(
+                    event,
+                    "親友守護｜分享同意",
+                    "配對完成後，親友將收到您提交圖片的高風險提醒。\n" +
+                    "不會傳送原始圖片或對話內容。\n" +
+                    "雙方皆可隨時解除守護。\n" +
+                    "目前為展示版，重啟後須重新配對。\n\n" +
+                    "若您同意上述分享方式，請輸入：同意建立守護"
+                );
+            }
+
+            if (text === "同意建立守護") {
+                clearUserState(userId);
+
+                const result = guardian.createCode(userId);
+
+                return reply(
+                    event,
+                    "建立親友守護",
+                    result.ok
+                        ? "您的配對碼：" + result.code +
+                          "\n\n請私下提供給信任的親友。" +
+                          "\n親友須輸入：同意守護 " +
+                          result.code +
+                          "\n配對碼10分鐘內有效。" +
+                          "\n配對後將分享高風險提醒，不傳送原始圖片。"
+                        : result.message
+                );
+            }
+
+            if (text.startsWith("同意守護")) {
+                clearUserState(userId);
+
+                if (!allowGuardianAttempt(userId)) {
+                    return reply(
+                        event,
+                        "親友守護",
+                        "嘗試次數過多，請稍後再試。"
+                    );
+                }
+
+                if (!/^同意守護\s+\d{6}$/.test(text)) {
+                    return reply(
+                        event,
+                        "親友守護",
+                        "請輸入同意守護及六位數配對碼。"
+                    );
+                }
+
+                const result = guardian.acceptCode(
+                    userId,
+                    text.slice(-6)
+                );
+
+                return reply(
+                    event,
+                    "親友守護",
+                    result.ok
+                        ? ("已接受守護邀請，尚未正式啟用。\n" +
+                           "請私下將以下確認碼交給邀請您的親友：\n" +
+                           result.confirmation +
+                           "\n請對方輸入：確認守護 " +
+                           result.confirmation)
+                        : result.message
+                );
+            }
+
+            if (text.startsWith("確認守護")) {
+                if (!allowGuardianAttempt(userId)) {
+                    return reply(
+                        event,
+                        "親友守護",
+                        "嘗試次數過多，請稍後再試。"
+                    );
+                }
+
+                const match = text.match(
+                    /^確認守護\s+([a-f0-9]{16})$/
+                );
+
+                if (!match) {
+                    return reply(
+                        event,
+                        "親友守護",
+                        "請輸入親友提供的完整確認碼。"
+                    );
+                }
+
+                const result = guardian.confirmPair(
+                    userId,
+                    match[1]
+                );
+
+                return reply(
+                    event,
+                    "親友守護",
+                    result.ok
+                        ? "配對成功！高風險提醒已啟用。"
+                        : result.message
+                );
+            }
+
+            if (text === "守護狀態") {
+                return reply(
+                    event,
+                    "守護狀態",
+                    guardian.status(userId)
+                );
+            }
+
+            if (text === "解除守護") {
+                guardian.unlink(userId);
+
+                return reply(
+                    event,
+                    "解除守護",
+                    "已停止守護關係及取消未使用的配對碼。"
+                );
+            }
 
         // 個人歡迎卡片測試
         if (

@@ -1,3 +1,4 @@
+const { calculateHybridRisk } = require("../services/hybrid-risk/engine");
 const express = require("express");
 const router = express.Router();
 const db = require("./db");
@@ -305,7 +306,28 @@ router.post("/analyze-message", async (req, res) => {
     const message = isScam
       ? "此訊息包含疑似詐騙內容，請勿點擊連結或依指示匯款。"
       : "目前未發現明顯詐騙內容，但不代表安全，仍請留意陌生連結與匯款要求。";
+    const validKeywordScores = keywordRows
+      .filter(row => row.risk_score != null)
+      .map(row => Number(row.risk_score))
+      .filter(value =>
+        Number.isFinite(value) &&
+        value >= 0 &&
+        value <= 100
+      );
+
+    const hybridRisk = calculateHybridRisk({
+      keyword: Math.max(heuristicScore, ...validKeywordScores),
+      url: urlCacheStatus.stale && allUrlRows.length === 0
+        ? null
+        : urlScore,
+      confirmedUrlMatch: allUrlRows.some(row =>
+        !isGovernmentRecord(row) &&
+        (row.is_confirmed === true || row.is_confirmed === 1)
+      )
+    });
+
     const detail = {
+      hybridRisk,
       isScam,
       level,
       score,
