@@ -8,6 +8,26 @@ const fraudKnowledge = require("../data/fraudKnowledge");
 
 const router = express.Router();
 
+function isGuardianDemoUser(userId) {
+    if (process.env.GUARDIAN_DEMO_ENABLED !== "true") {
+        return false;
+    }
+
+    if (!/^U[0-9a-f]{32}$/i.test(userId || "")) {
+        return false;
+    }
+
+    const allowed = new Set(
+        (process.env.GUARDIAN_TEST_USER_IDS || "")
+            .split(",")
+            .map(id => id.trim())
+            .filter(id => /^U[0-9a-f]{32}$/i.test(id))
+    );
+
+    return allowed.has(userId);
+}
+
+
 const {
     createGuardianService
 } = require("../services/guardian/service");
@@ -1403,7 +1423,7 @@ async function handleEvent(event) {
             title = "AI 圖片分析";
 
             const guardianToken =
-                process.env.GUARDIAN_DEMO_ENABLED === "true"
+                isGuardianDemoUser(userId)
                     ? guardian.getPairToken(userId)
                     : null;
 
@@ -1472,6 +1492,15 @@ async function handleEvent(event) {
                         userId,
                         content,
                         async (recipient, text) => {
+                            if (
+                                !isGuardianDemoUser(userId) ||
+                                !isGuardianDemoUser(recipient)
+                            ) {
+                                throw new Error(
+                                    "Guardian demo access denied"
+                                );
+                            }
+
                             await client.pushMessage({
                                 to: recipient,
                                 messages: [{
@@ -1507,7 +1536,7 @@ async function handleEvent(event) {
 
             if (
                 guardianCommand &&
-                process.env.GUARDIAN_DEMO_ENABLED !== "true"
+                !isGuardianDemoUser(userId)
             ) {
                 return reply(
                     event,
