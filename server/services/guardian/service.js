@@ -209,7 +209,7 @@ function createGuardianService({
         }
 
         if (pairs.has(userId)) {
-            return "已配對：您的高風險圖片分析結果將通知親友。";
+            return "已配對：您的文字、圖片、電話及 LINE 帳號高風險結果將通知親友。";
         }
 
         if ([...pairs.values()].includes(userId)) {
@@ -264,9 +264,17 @@ function createGuardianService({
         }
 
         if (
-            report?.type !== "imageAnalysis" ||
-            report.readable !== true ||
-            report.riskLevel !== "high"
+            !(
+                (report?.type === "imageAnalysis" &&
+                 report.readable === true &&
+                 report.riskLevel === "high") ||
+                (report?.type === "textAnalysis" &&
+                 report.readable === true &&
+                 report.riskLevel === "high") ||
+                (report?.type === "lookupResult" &&
+                 ["電話查詢", "LINE ID 查詢"].includes(report.command) &&
+                 report.level === "high")
+            )
         ) {
             return { sent: false };
         }
@@ -292,7 +300,7 @@ function createGuardianService({
             await send(
                 guardian,
                 "⚠️ 麥騙 AI Shield｜親友守護\n\n" +
-                "您的守護對象提交的圖片被 AI 判定為高風險。\n\n" +
+                "您的守護對象進行的防詐查詢出現高風險提醒。\n\n" +
                 "請主動聯繫家人，提醒暫停匯款及提供個人資料。\n\n" +
                 "AI 判斷僅供參考，必要時請撥打165查證。"
             );

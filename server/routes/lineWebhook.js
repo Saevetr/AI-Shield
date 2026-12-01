@@ -330,17 +330,64 @@ async function callAPI(endpoint, body, isForm = false) {
 // ==========================================
 
 async function analyzeText(text) {
+    const prompt = IMAGE_AI_PROMPT
+        .replace(/圖片/g, "文字訊息")
+        + "\n請額外輸出 report 字串欄位。"
+        + "\nreport 必須包含以下文字報告格式：\n"
+        + AI_PROMPT
+        + "\n所有內容必須放在同一個 JSON 物件內。"
+        + "\n資訊不足時 readable 必須為 false。";
+
     const result = await callAPI(
         "/api/analyze-scam",
         {
-            text:
-                AI_PROMPT +
-                "\n\n【待分析訊息】\n" +
-                text,
+            text: prompt +
+                "\n【待分析訊息】\n" +
+                JSON.stringify(text)
         }
     );
 
-    return formatAIReport(result);
+    const raw = result.data?.analysisReport;
+
+    if (typeof raw !== "string" || !raw.trim()) {
+        throw new Error("Empty AI response");
+    }
+
+    try {
+        const data = JSON.parse(
+            raw.replace(/^```(?:json)?\s*/i, "")
+               .replace(/\s*```$/, "")
+               .trim()
+        );
+
+        if (
+            typeof data.readable !== "boolean" ||
+            typeof data.report !== "string" ||
+            !data.report.trim()
+        ) {
+            throw new Error("Invalid text report");
+        }
+
+        const risk = calculateRisk(data.features);
+
+        return {
+            type: "textAnalysis",
+            readable: data.readable,
+            riskLevel: data.readable
+                ? risk.riskLevel : "unknown",
+            overallScore: data.readable
+                ? risk.overallScore : null,
+            report: data.report.slice(0, 3500)
+                + "\n\n" + DISCLAIMER
+        };
+
+    } catch {
+        console.warn("LINE 文字分析格式解析失敗");
+
+        return "⚠️ 本次文字分析格式異常，"
+            + "請重新傳送訊息再試一次。\n\n"
+            + DISCLAIMER;
+    }
 }
 
 // ==========================================
@@ -1088,7 +1135,11 @@ function createFlex(title, content) {
 
     } else {
 
-        const report = String(content || "暫無分析結果").slice(0, 4000);
+        const report = String(
+            content?.type === "textAnalysis"
+                ? content.report
+                : content || "暫無分析結果"
+        ).slice(0, 4000);
         const sections = report.split(/\n(?=🚨|⚠️ 核心|💡|📌)/);
         for (const section of sections) {
             if (!section.trim()) continue;
@@ -1404,6 +1455,10 @@ async function handleEvent(event) {
     try {
         const message = event.message;
         const mode = getUserState(userId);
+        const lookupGuardianToken =
+            isGuardianDemoUser(userId)
+                ? guardian.getPairToken(userId)
+                : null;
 
         // 圖片分析
         if (message.type === "image") {
@@ -1553,8 +1608,8 @@ async function handleEvent(event) {
                 return reply(
                     event,
                     "親友守護｜分享同意",
-                    "配對完成後，親友將收到您提交圖片的高風險提醒。\n" +
-                    "不會傳送原始圖片或對話內容。\n" +
+                    "配對完成後，親友將收到您的文字、圖片、電話及 LINE 帳號查詢高風險提醒。\n" +
+                    "不會傳送原始文字、圖片、對話、電話號碼或 LINE 帳號。\n" +
                     "雙方皆可隨時解除守護。\n" +
                     "目前為展示版，重啟後須重新配對。\n\n" +
                     "若您同意上述分享方式，請輸入：同意建立守護"
@@ -1575,7 +1630,7 @@ async function handleEvent(event) {
                           "\n親友須輸入：同意守護 " +
                           result.code +
                           "\n配對碼10分鐘內有效。" +
-                          "\n配對後將分享高風險提醒，不傳送原始圖片。"
+                          "\n配對後將分享文字、圖片、電話及 LINE 帳號的高風險提醒，不傳送原始資料。"
                         : result.message
                 );
             }
@@ -1608,7 +1663,7 @@ async function handleEvent(event) {
                     event,
                     "親友守護",
                     result.ok
-                        ? ("已接受守護邀請，尚未正式啟用。\n" +
+                        ? ("已接受守護邀請，尚未正式啟用。配對後將接收文字、圖片、電話及 LINE 帳號的高風險提醒。\n" +
                            "請私下將以下確認碼交給邀請您的親友：\n" +
                            result.confirmation +
                            "\n請對方輸入：確認守護 " +
@@ -1892,6 +1947,37 @@ async function handleEvent(event) {
             content =
                 "目前支援文字、圖片及語音訊息。\n\n" +
                 "請輸入「使用說明」查看完整功能。";
+        }
+
+        if (
+            (
+                (content?.type === "lookupResult" &&
+                 ["電話查詢", "LINE ID 查詢"].includes(content.command) &&
+                 content.level === "high") ||
+                (content?.type === "textAnalysis" &&
+                 content.readable === true &&
+                 content.riskLevel === "high")
+            )
+        ) {
+            const notification = await guardian.notifyHighRisk(
+                userId,
+                content,
+                async (recipient, text) => {
+                    if (!isGuardianDemoUser(userId) ||
+                        !isGuardianDemoUser(recipient)) {
+                        throw new Error("Guardian access denied");
+                    }
+                    await client.pushMessage({
+                        to: recipient,
+                        messages: [{ type: "text", text }]
+                    });
+                },
+                lookupGuardianToken
+            );
+
+            if (notification.failed) {
+                console.warn("親友守護通知傳送失敗");
+            }
         }
 
     } catch (error) {
