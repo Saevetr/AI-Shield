@@ -12,19 +12,7 @@ function isGuardianDemoUser(userId) {
     if (process.env.GUARDIAN_DEMO_ENABLED !== "true") {
         return false;
     }
-
-    if (!/^U[0-9a-f]{32}$/i.test(userId || "")) {
-        return false;
-    }
-
-    const allowed = new Set(
-        (process.env.GUARDIAN_TEST_USER_IDS || "")
-            .split(",")
-            .map(id => id.trim())
-            .filter(id => /^U[0-9a-f]{32}$/i.test(id))
-    );
-
-    return allowed.has(userId);
+    return /^U[0-9a-f]{32}$/i.test(userId || "");
 }
 
 
