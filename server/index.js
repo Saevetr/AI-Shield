@@ -9,6 +9,7 @@ require("dotenv").config();
 // 💡 引入各功能模組的路由模組
 const authRoutes = require("./routes/auth");
 const checkRoutes = require("./routes/check");
+const screenDetectionRoutes = require("./routes/screenDetection");
 const homeRoutes = require("./routes/home");
 const { analyzeScamAPI } = require("./scam-ai-core"); // 引入 Gemini 核心函式
 
@@ -62,6 +63,7 @@ app.get("/api/version", healthResponse);
 // 4. 💡 完美對接與分類掛載外部路由 (完全不重疊)
 app.use("/api/auth", authRoutes);   // 所有登入驗證路由 -> 變成 /api/auth/login 等
 app.use("/api/check", checkRoutes); // 所有安全性檢測路由 -> 變成 /api/check/check-phone 等
+app.use("/api/check", screenDetectionRoutes);
 app.use("/api/info", homeRoutes);   // 所有首頁與知識庫數據 -> 變成 /api/info/anti-fraud-knowledge 等
 
 // 相容已部署的舊版前端與第三方 OAuth callback。
