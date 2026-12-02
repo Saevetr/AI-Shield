@@ -32,14 +32,26 @@ const safeEqual = (a, b) => {
 };
 const secret = () => process.env.SCREEN_SESSION_SECRET || "";
 const sign = payload => crypto.createHmac("sha256", secret()).update(payload).digest("base64url");
+// Only administrator-approved credential fingerprints are accepted.
+const deviceFingerprint = key => crypto.createHash("sha256").update(key).digest("hex");
+function approvedDevice(key) {
+    if (typeof key !== "string" || !/^[a-f0-9]{64}$/.test(key)) return false;
+    const fingerprint = deviceFingerprint(key);
+    return (process.env.SCREEN_APPROVED_DEVICES || "").split(",").map(x => x.trim().toLowerCase()).some(x => /^[a-f0-9]{64}$/.test(x) && safeEqual(x, fingerprint));
+}
 let pairingAttempts = [];
 router.post("/screen-session", (req, res) => {
     res.set("Cache-Control", "no-store");
-    if (process.env.SCREEN_DETECTION_ENABLED !== "true" || secret().length < 32 || !/^[a-f0-9]{32}$/i.test(process.env.SCREEN_DEMO_CODE || "")) return res.sendStatus(503);
+    if (process.env.SCREEN_DETECTION_ENABLED !== "true" || secret().length < 32) return res.sendStatus(503);
     const now = Date.now();
     pairingAttempts = pairingAttempts.filter(t => now - t < 60000);
     if (pairingAttempts.length >= 10) return res.sendStatus(429);
     pairingAttempts.push(now);
+    if (typeof req.body?.deviceKey === "string") {
+        if (!approvedDevice(req.body.deviceKey)) return res.status(403).json({message:"等待管理者核准"});
+        return res.json({approved:true});
+    }
+    if (!/^[a-f0-9]{32}$/i.test(process.env.SCREEN_DEMO_CODE || "")) return res.sendStatus(503);
     const code = typeof req.body?.code === "string" ? req.body.code : "";
     if (!safeEqual(code, process.env.SCREEN_DEMO_CODE)) return res.sendStatus(401);
     const payload = Buffer.from(JSON.stringify({scope:"screen-demo", exp:now+2*60*60*1000, nonce:crypto.randomBytes(16).toString("hex")})).toString("base64url");
@@ -48,6 +60,7 @@ router.post("/screen-session", (req, res) => {
 function verifyScreenToken(req) {
     if (secret().length < 32) return false;
     const token = (req.get("Authorization") || "").replace(/^Bearer /, "");
+    if (token.startsWith("device.")) return approvedDevice(token.slice(7));
     const parts = token.split(".");
     if (parts.length !== 2 || !safeEqual(parts[1], sign(parts[0]))) return false;
     try {
