@@ -7,10 +7,29 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		8271B4D330BFF08300A9C882 /* ReplayKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 8271B4D230BFF08300A9C882 /* ReplayKit.framework */; };
+		8271B4DA30BFF08300A9C882 /* ScamScreenDetection.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 8271B4D030BFF08300A9C882 /* ScamScreenDetection.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		8271B4E730C000B200A9C882 /* UserNotifications.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 8271B4E630C000B200A9C882 /* UserNotifications.framework */; };
+		8271B4E930C000B200A9C882 /* UserNotificationsUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 8271B4E830C000B200A9C882 /* UserNotificationsUI.framework */; };
+		8271B4F330C000B300A9C882 /* ScamNotificationContent.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 8271B4E530C000B200A9C882 /* ScamNotificationContent.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		82E1352530B6333A00598C04 /* CallerIDExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 82E1351E30B6333A00598C04 /* CallerIDExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
+		8271B4D830BFF08300A9C882 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 82883BC030B631CA001F7FE7 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 8271B4CF30BFF08300A9C882;
+			remoteInfo = ScamScreenDetection;
+		};
+		8271B4F130C000B300A9C882 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 82883BC030B631CA001F7FE7 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 8271B4E430C000B200A9C882;
+			remoteInfo = ScamNotificationContent;
+		};
 		82E1352330B6333A00598C04 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 82883BC030B631CA001F7FE7 /* Project object */;
@@ -27,7 +46,9 @@
 			dstPath = "";
 			dstSubfolderSpec = 13;
 			files = (
+				8271B4DA30BFF08300A9C882 /* ScamScreenDetection.appex in Embed Foundation Extensions */,
 				82E1352530B6333A00598C04 /* CallerIDExtension.appex in Embed Foundation Extensions */,
+				8271B4F330C000B300A9C882 /* ScamNotificationContent.appex in Embed Foundation Extensions */,
 			);
 			name = "Embed Foundation Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -35,11 +56,30 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		8271B4D030BFF08300A9C882 /* ScamScreenDetection.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = ScamScreenDetection.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		8271B4D230BFF08300A9C882 /* ReplayKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = ReplayKit.framework; path = System/Library/Frameworks/ReplayKit.framework; sourceTree = SDKROOT; };
+		8271B4E530C000B200A9C882 /* ScamNotificationContent.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = ScamNotificationContent.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		8271B4E630C000B200A9C882 /* UserNotifications.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = UserNotifications.framework; path = System/Library/Frameworks/UserNotifications.framework; sourceTree = SDKROOT; };
+		8271B4E830C000B200A9C882 /* UserNotificationsUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = UserNotificationsUI.framework; path = System/Library/Frameworks/UserNotificationsUI.framework; sourceTree = SDKROOT; };
 		82883BC830B631CA001F7FE7 /* CallerIDTest.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = CallerIDTest.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		82E1351E30B6333A00598C04 /* CallerIDExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = CallerIDExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		8271B4DD30BFF08300A9C882 /* Exceptions for "ScamScreenDetection" folder in "ScamScreenDetection" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = 8271B4CF30BFF08300A9C882 /* ScamScreenDetection */;
+		};
+		8271B4F430C000B300A9C882 /* Exceptions for "ScamNotificationContent" folder in "ScamNotificationContent" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = 8271B4E430C000B200A9C882 /* ScamNotificationContent */;
+		};
 		82E1352930B6333A00598C04 /* Exceptions for "CallerIDExtension" folder in "CallerIDExtension" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
@@ -50,6 +90,22 @@
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
+		8271B4D430BFF08300A9C882 /* ScamScreenDetection */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				8271B4DD30BFF08300A9C882 /* Exceptions for "ScamScreenDetection" folder in "ScamScreenDetection" target */,
+			);
+			path = ScamScreenDetection;
+			sourceTree = "<group>";
+		};
+		8271B4EA30C000B200A9C882 /* ScamNotificationContent */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				8271B4F430C000B300A9C882 /* Exceptions for "ScamNotificationContent" folder in "ScamNotificationContent" target */,
+			);
+			path = ScamNotificationContent;
+			sourceTree = "<group>";
+		};
 		82883BCA30B631CA001F7FE7 /* CallerIDTest */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = CallerIDTest;
@@ -66,6 +122,23 @@
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
+		8271B4CD30BFF08300A9C882 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				8271B4D330BFF08300A9C882 /* ReplayKit.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		8271B4E230C000B200A9C882 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				8271B4E930C000B200A9C882 /* UserNotificationsUI.framework in Frameworks */,
+				8271B4E730C000B200A9C882 /* UserNotifications.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		82883BC530B631CA001F7FE7 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -83,11 +156,24 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		8271B4D130BFF08300A9C882 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				8271B4D230BFF08300A9C882 /* ReplayKit.framework */,
+				8271B4E630C000B200A9C882 /* UserNotifications.framework */,
+				8271B4E830C000B200A9C882 /* UserNotificationsUI.framework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
 		82883BBF30B631CA001F7FE7 = {
 			isa = PBXGroup;
 			children = (
 				82883BCA30B631CA001F7FE7 /* CallerIDTest */,
 				82E1351F30B6333A00598C04 /* CallerIDExtension */,
+				8271B4D430BFF08300A9C882 /* ScamScreenDetection */,
+				8271B4EA30C000B200A9C882 /* ScamNotificationContent */,
+				8271B4D130BFF08300A9C882 /* Frameworks */,
 				82883BC930B631CA001F7FE7 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -97,6 +183,8 @@
 			children = (
 				82883BC830B631CA001F7FE7 /* CallerIDTest.app */,
 				82E1351E30B6333A00598C04 /* CallerIDExtension.appex */,
+				8271B4D030BFF08300A9C882 /* ScamScreenDetection.appex */,
+				8271B4E530C000B200A9C882 /* ScamNotificationContent.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -104,6 +192,50 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		8271B4CF30BFF08300A9C882 /* ScamScreenDetection */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 8271B4DE30BFF08300A9C882 /* Build configuration list for PBXNativeTarget "ScamScreenDetection" */;
+			buildPhases = (
+				8271B4CC30BFF08300A9C882 /* Sources */,
+				8271B4CD30BFF08300A9C882 /* Frameworks */,
+				8271B4CE30BFF08300A9C882 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				8271B4D430BFF08300A9C882 /* ScamScreenDetection */,
+			);
+			name = ScamScreenDetection;
+			packageProductDependencies = (
+			);
+			productName = ScamScreenDetection;
+			productReference = 8271B4D030BFF08300A9C882 /* ScamScreenDetection.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		8271B4E430C000B200A9C882 /* ScamNotificationContent */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 8271B4F530C000B300A9C882 /* Build configuration list for PBXNativeTarget "ScamNotificationContent" */;
+			buildPhases = (
+				8271B4E130C000B200A9C882 /* Sources */,
+				8271B4E230C000B200A9C882 /* Frameworks */,
+				8271B4E330C000B200A9C882 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				8271B4EA30C000B200A9C882 /* ScamNotificationContent */,
+			);
+			name = ScamNotificationContent;
+			packageProductDependencies = (
+			);
+			productName = ScamNotificationContent;
+			productReference = 8271B4E530C000B200A9C882 /* ScamNotificationContent.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 		82883BC730B631CA001F7FE7 /* CallerIDTest */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 82883BD330B631CB001F7FE7 /* Build configuration list for PBXNativeTarget "CallerIDTest" */;
@@ -117,6 +249,8 @@
 			);
 			dependencies = (
 				82E1352430B6333A00598C04 /* PBXTargetDependency */,
+				8271B4D930BFF08300A9C882 /* PBXTargetDependency */,
+				8271B4F230C000B300A9C882 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				82883BCA30B631CA001F7FE7 /* CallerIDTest */,
@@ -160,6 +294,12 @@
 				LastSwiftUpdateCheck = 2610;
 				LastUpgradeCheck = 2610;
 				TargetAttributes = {
+					8271B4CF30BFF08300A9C882 = {
+						CreatedOnToolsVersion = 26.1.1;
+					};
+					8271B4E430C000B200A9C882 = {
+						CreatedOnToolsVersion = 26.1.1;
+					};
 					82883BC730B631CA001F7FE7 = {
 						CreatedOnToolsVersion = 26.1.1;
 					};
@@ -184,11 +324,27 @@
 			targets = (
 				82883BC730B631CA001F7FE7 /* CallerIDTest */,
 				82E1351D30B6333A00598C04 /* CallerIDExtension */,
+				8271B4CF30BFF08300A9C882 /* ScamScreenDetection */,
+				8271B4E430C000B200A9C882 /* ScamNotificationContent */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		8271B4CE30BFF08300A9C882 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		8271B4E330C000B200A9C882 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		82883BC630B631CA001F7FE7 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -206,6 +362,20 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		8271B4CC30BFF08300A9C882 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		8271B4E130C000B200A9C882 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		82883BC430B631CA001F7FE7 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -223,6 +393,16 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
+		8271B4D930BFF08300A9C882 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 8271B4CF30BFF08300A9C882 /* ScamScreenDetection */;
+			targetProxy = 8271B4D830BFF08300A9C882 /* PBXContainerItemProxy */;
+		};
+		8271B4F230C000B300A9C882 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 8271B4E430C000B200A9C882 /* ScamNotificationContent */;
+			targetProxy = 8271B4F130C000B300A9C882 /* PBXContainerItemProxy */;
+		};
 		82E1352430B6333A00598C04 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = 82E1351D30B6333A00598C04 /* CallerIDExtension */;
@@ -231,6 +411,118 @@
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
+		8271B4DB30BFF08300A9C882 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 2XLHULN5U4;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = ScamScreenDetection/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = ScamScreenDetection;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.aishield.CallerIDTest.ScamScreenDetection;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		8271B4DC30BFF08300A9C882 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 2XLHULN5U4;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = ScamScreenDetection/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = ScamScreenDetection;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.aishield.CallerIDTest.ScamScreenDetection;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		8271B4F630C000B300A9C882 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 2XLHULN5U4;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = ScamNotificationContent/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = ScamNotificationContent;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.aishield.CallerIDTest.ScamNotificationContent;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		8271B4F730C000B300A9C882 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 2XLHULN5U4;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = ScamNotificationContent/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = ScamNotificationContent;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.aishield.CallerIDTest.ScamNotificationContent;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
 		82883BD130B631CB001F7FE7 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -481,6 +773,24 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		8271B4DE30BFF08300A9C882 /* Build configuration list for PBXNativeTarget "ScamScreenDetection" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				8271B4DB30BFF08300A9C882 /* Debug */,
+				8271B4DC30BFF08300A9C882 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		8271B4F530C000B300A9C882 /* Build configuration list for PBXNativeTarget "ScamNotificationContent" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				8271B4F630C000B300A9C882 /* Debug */,
+				8271B4F730C000B300A9C882 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 		82883BC330B631CA001F7FE7 /* Build configuration list for PBXProject "CallerIDTest" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (

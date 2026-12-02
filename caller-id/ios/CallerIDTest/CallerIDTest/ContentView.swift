@@ -1,3 +1,4 @@
+import UserNotifications
 import CallKit
 import SwiftUI
 import Foundation
@@ -22,6 +23,16 @@ struct ContentView: View {
 
     var body: some View {
         VStack(spacing: 25) {
+            
+            Button("開啟防詐通知") {
+                UNUserNotificationCenter.current()
+                    .requestAuthorization(options: [.alert, .sound, .badge]) {
+                        granted, error in
+                        print("通知授權結果：\(granted)")
+                    }
+            }
+            .buttonStyle(.borderedProminent)
+            .tint(.green)
 
             Image(systemName: "shield.checkered")
                 .font(.system(size: 65))
