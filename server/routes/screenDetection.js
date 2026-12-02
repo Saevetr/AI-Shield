@@ -39,6 +39,18 @@ function approvedDevice(key) {
     const fingerprint = deviceFingerprint(key);
     return (process.env.SCREEN_APPROVED_DEVICES || "").split(",").map(x => x.trim().toLowerCase()).some(x => /^[a-f0-9]{64}$/.test(x) && safeEqual(x, fingerprint));
 }
+// Limited public demonstration mode; not proof of device identity.
+const autoMode = () => process.env.SCREEN_AUTO_DEMO === "true";
+let quotaDay = "", dailyTotal = 0;
+const dailyDevices = new Map();
+function takeDailyQuota(req) {
+    const day = new Date().toISOString().slice(0,10);
+    if (day !== quotaDay) { quotaDay = day; dailyTotal = 0; dailyDevices.clear(); }
+    const id = crypto.createHash("sha256").update(req.get("Authorization") || "").digest("hex");
+    const count = dailyDevices.get(id) || 0;
+    if (dailyTotal >= 100 || count >= 20) return false;
+    dailyTotal++; dailyDevices.set(id, count + 1); return true;
+}
 let pairingAttempts = [];
 router.post("/screen-session", (req, res) => {
     res.set("Cache-Control", "no-store");
@@ -48,7 +60,7 @@ router.post("/screen-session", (req, res) => {
     if (pairingAttempts.length >= 10) return res.sendStatus(429);
     pairingAttempts.push(now);
     if (typeof req.body?.deviceKey === "string") {
-        if (!approvedDevice(req.body.deviceKey)) return res.status(403).json({message:"等待管理者核准"});
+        if (!(autoMode() && /^[a-f0-9]{64}$/.test(req.body.deviceKey)) && !approvedDevice(req.body.deviceKey)) return res.status(403).json({message:"等待管理者核准"});
         return res.json({approved:true});
     }
     if (!/^[a-f0-9]{32}$/i.test(process.env.SCREEN_DEMO_CODE || "")) return res.sendStatus(503);
@@ -60,7 +72,7 @@ router.post("/screen-session", (req, res) => {
 function verifyScreenToken(req) {
     if (secret().length < 32) return false;
     const token = (req.get("Authorization") || "").replace(/^Bearer /, "");
-    if (token.startsWith("device.")) return approvedDevice(token.slice(7));
+    if (token.startsWith("device.")) return (autoMode() && /^[a-f0-9]{64}$/.test(token.slice(7))) || approvedDevice(token.slice(7));
     const parts = token.split(".");
     if (parts.length !== 2 || !safeEqual(parts[1], sign(parts[0]))) return false;
     try {
@@ -369,6 +381,7 @@ router.post("/analyze-screen", async (req, res) => {
         });
     }
 
+    if (!takeDailyQuota(req)) return res.status(429).json({success:false,message:"今日展示分析額度已達上限"});
     requestTimes.push(now);
 
     analysisInProgress = true;
