@@ -39,25 +39,18 @@ class CallDirectoryHandler: CXCallDirectoryProvider {
                 "callerList.json"
             )
 
-            // 首次啟用時尚未下載電話名單
-            if !FileManager.default.fileExists(atPath: fileURL.path) {
-                context.completeRequest()
-                return
-            }
-
-            let data = try Data(contentsOf: fileURL)
-
-            let result = try JSONDecoder().decode(
-                CallerListResponse.self,
-                from: data
-            )
-
             var uniqueEntries: [Int64: String] = [:]
-
-            for entry in result.data {
-                if entry.phoneNumber > 0 {
+            if FileManager.default.fileExists(atPath: fileURL.path) {
+                let data = try Data(contentsOf: fileURL)
+                let result = try JSONDecoder().decode(CallerListResponse.self, from: data)
+                for entry in result.data where entry.phoneNumber > 0 && entry.label != "AI Shield－測試來電" {
                     uniqueEntries[entry.phoneNumber] = entry.label
                 }
+            }
+            let demo = UserDefaults(suiteName: "group.com.fishball0.x0.myuiapp")?.double(forKey: "callerDemoPhone") ?? 0
+            if demo >= 886900000000 && demo <= 886999999999 && demo.rounded() == demo {
+                let number = Int64(demo)
+                if uniqueEntries[number] == nil { uniqueEntries[number] = "AI Shield－疑似詐騙（測試）" }
             }
 
             if context.isIncremental {

@@ -254,17 +254,25 @@ export default function CallerIDScreen() {
     await downloadCallerList(apiKey);
   };
 
+  const updateLocalTest = async (phone?: string) => {
+    const native = CallerIDModule as any;
+    if (!native || !acquireCallerSync()) return;
+    setLoading(true);
+    try {
+      await native.setDemoPhone(phone ? Number("886" + phone.slice(1)) : 0);
+      if (await native.getStatus() === "enabled") {
+        await native.reloadExtension();
+        Alert.alert("完成", phone ? "測試來電已載入" : "測試電話已清除");
+      } else {
+        Alert.alert("已儲存", "請先在 iPhone 設定啟用來電辨識");
+      }
+    } catch (e) { Alert.alert("更新失敗", String(e)); }
+    finally { releaseCallerSync(); setLoading(false); }
+  };
+
   const addTestPhone = () => {
     if (Platform.OS !== "ios" || !CallerIDModule) {
       Alert.alert("不支援", "請使用 iPhone 原生版本。");
-      return;
-    }
-
-    const apiKey =
-      process.env.EXPO_PUBLIC_CALLER_ID_API_KEY;
-
-    if (!apiKey?.trim()) {
-      Alert.alert("設定錯誤", "尚未設定同步授權金鑰");
       return;
     }
 
@@ -295,7 +303,7 @@ export default function CallerIDScreen() {
               return;
             }
 
-            void downloadCallerList(apiKey, phone);
+            void updateLocalTest(phone);
           },
         },
       ],
@@ -489,7 +497,7 @@ export default function CallerIDScreen() {
           </Text>
         </TouchableOpacity>
 
-        {(__DEV__ || process.env.EXPO_PUBLIC_CALLER_ID_DEMO === "true") && (
+        {(
           <View style={styles.guide}>
             <Text style={styles.guideTitle}>
               來電辨識測試
@@ -511,7 +519,7 @@ export default function CallerIDScreen() {
 
             <TouchableOpacity
               style={styles.secondaryButton}
-              onPress={syncCallerList}
+              onPress={() => void updateLocalTest()}
               disabled={loading}
             >
               <Text style={styles.secondaryButtonText}>

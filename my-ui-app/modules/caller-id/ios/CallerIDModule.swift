@@ -44,6 +44,14 @@ public class CallerIDModule: Module {
 
         Name("CallerID")
 
+        AsyncFunction("setDemoPhone") { (number: Double) throws in
+            guard number == 0 || (number >= 886900000000 && number <= 886999999999 && number.rounded() == number),
+                  let defaults = UserDefaults(suiteName: self.appGroupID) else {
+                throw NSError(domain: "AIShield", code: 3, userInfo: [NSLocalizedDescriptionKey: "測試號碼或共享容器無效"])
+            }
+            defaults.set(number, forKey: "callerDemoPhone")
+        }
+
         // 檢查來電辨識啟用狀態
         AsyncFunction("getStatus") { (promise: Promise) in
 

@@ -2313,6 +2313,8 @@ PODS:
     - ReactCommon/turbomodule/core
     - ReactNativeDependencies
     - Yoga
+  - ScreenProtection (1.0.0):
+    - ExpoModulesCore
   - SocketRocket (0.7.1):
     - ReactNativeDependencies
   - Yoga (0.0.0):
@@ -2446,6 +2448,7 @@ DEPENDENCIES:
   - RNReanimated (from `../node_modules/react-native-reanimated`)
   - RNScreens (from `../node_modules/react-native-screens`)
   - RNWorklets (from `../node_modules/react-native-worklets`)
+  - ScreenProtection (from `../modules/screen-protection/ios`)
   - SocketRocket (from `build/rndeps-facades/SocketRocket`)
   - Yoga (from `build/rncore-facades/Yoga`)
 
@@ -2703,6 +2706,8 @@ EXTERNAL SOURCES:
     :path: "../node_modules/react-native-screens"
   RNWorklets:
     :path: "../node_modules/react-native-worklets"
+  ScreenProtection:
+    :path: "../modules/screen-protection/ios"
   SocketRocket:
     :path: build/rndeps-facades/SocketRocket
   Yoga:
@@ -2835,6 +2840,7 @@ SPEC CHECKSUMS:
   RNReanimated: 3018727dbf272754d0f31ef73f619e49ade7baf0
   RNScreens: 9e5d11963f4616812cd86380d8b27b95cfd72153
   RNWorklets: 488806637a21eb17812a48dadca7cb8c698c8cfd
+  ScreenProtection: 93d0ceb994823adaaf3d5956a2937d2af88e94f2
   SocketRocket: 37aec555668fb852ec12e3c0de59a86ca58f0871
   Yoga: d1c536142c5ff8ec8cd856ab2a7c227a1d875c8e
 

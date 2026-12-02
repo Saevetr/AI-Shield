@@ -10,6 +10,12 @@
 		13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB51A68108700A75B9A /* Images.xcassets */; };
 		1832C5EEEC168EEC9EA18F35 /* libPods-myuiapp.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 0C72846EA835CA0E624638E6 /* libPods-myuiapp.a */; };
 		3E461D99554A48A4959DE609 /* SplashScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = AA286B85B6C04FC6940260E9 /* SplashScreen.storyboard */; };
+		8271B50530C0652B00A9C882 /* ReplayKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 8271B50430C0652B00A9C882 /* ReplayKit.framework */; };
+		8271B50C30C0652B00A9C882 /* ScamScreenDetection.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 8271B50330C0652B00A9C882 /* ScamScreenDetection.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		8271B51830C065E000A9C882 /* UserNotifications.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 8271B51730C065E000A9C882 /* UserNotifications.framework */; };
+		8271B51A30C065E000A9C882 /* UserNotificationsUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 8271B51930C065E000A9C882 /* UserNotificationsUI.framework */; };
+		8271B52430C065E000A9C882 /* ScamNotificationContent.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 8271B51630C065E000A9C882 /* ScamNotificationContent.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		8271B52B30C0675300A9C882 /* ScreenBroadcastPickerManager.m in Sources */ = {isa = PBXBuildFile; fileRef = 8271B52A30C0675300A9C882 /* ScreenBroadcastPickerManager.m */; };
 		82807F9330B7078100882003 /* CallerIDExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 82807F8C30B7078100882003 /* CallerIDExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		97EB71EA386E630BB9F63237 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = D975382976589BF557157788 /* PrivacyInfo.xcprivacy */; };
 		BB2F792D24A3F905000567C9 /* Expo.plist in Resources */ = {isa = PBXBuildFile; fileRef = BB2F792C24A3F905000567C9 /* Expo.plist */; };
@@ -19,6 +25,20 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
+		8271B50A30C0652B00A9C882 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 83CBB9F71A601CBA00E9B192 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 8271B50230C0652B00A9C882;
+			remoteInfo = ScamScreenDetection;
+		};
+		8271B52230C065E000A9C882 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 83CBB9F71A601CBA00E9B192 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 8271B51530C065E000A9C882;
+			remoteInfo = ScamNotificationContent;
+		};
 		82807F9130B7078100882003 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 83CBB9F71A601CBA00E9B192 /* Project object */;
@@ -35,7 +55,9 @@
 			dstPath = "";
 			dstSubfolderSpec = 13;
 			files = (
+				8271B50C30C0652B00A9C882 /* ScamScreenDetection.appex in Embed Foundation Extensions */,
 				82807F9330B7078100882003 /* CallerIDExtension.appex in Embed Foundation Extensions */,
+				8271B52430C065E000A9C882 /* ScamNotificationContent.appex in Embed Foundation Extensions */,
 			);
 			name = "Embed Foundation Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -49,6 +71,12 @@
 		13B07F961A680F5B00A75B9A /* myuiapp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = myuiapp.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		13B07FB51A68108700A75B9A /* Images.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = Images.xcassets; path = myuiapp/Images.xcassets; sourceTree = "<group>"; };
 		13B07FB61A68108700A75B9A /* Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = Info.plist; path = myuiapp/Info.plist; sourceTree = "<group>"; };
+		8271B50330C0652B00A9C882 /* ScamScreenDetection.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = ScamScreenDetection.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		8271B50430C0652B00A9C882 /* ReplayKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = ReplayKit.framework; path = System/Library/Frameworks/ReplayKit.framework; sourceTree = SDKROOT; };
+		8271B51630C065E000A9C882 /* ScamNotificationContent.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = ScamNotificationContent.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		8271B51730C065E000A9C882 /* UserNotifications.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = UserNotifications.framework; path = System/Library/Frameworks/UserNotifications.framework; sourceTree = SDKROOT; };
+		8271B51930C065E000A9C882 /* UserNotificationsUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = UserNotificationsUI.framework; path = System/Library/Frameworks/UserNotificationsUI.framework; sourceTree = SDKROOT; };
+		8271B52A30C0675300A9C882 /* ScreenBroadcastPickerManager.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = ScreenBroadcastPickerManager.m; path = myuiapp/ScreenBroadcastPickerManager.m; sourceTree = "<group>"; };
 		82807F8C30B7078100882003 /* CallerIDExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = CallerIDExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		AA286B85B6C04FC6940260E9 /* SplashScreen.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; name = SplashScreen.storyboard; path = myuiapp/SplashScreen.storyboard; sourceTree = "<group>"; };
 		BB2F792C24A3F905000567C9 /* Expo.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = Expo.plist; sourceTree = "<group>"; };
@@ -61,6 +89,20 @@
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		8271B50F30C0652B00A9C882 /* Exceptions for "ScamScreenDetection" folder in "ScamScreenDetection" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = 8271B50230C0652B00A9C882 /* ScamScreenDetection */;
+		};
+		8271B52530C065E000A9C882 /* Exceptions for "ScamNotificationContent" folder in "ScamNotificationContent" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = 8271B51530C065E000A9C882 /* ScamNotificationContent */;
+		};
 		82807F9430B7078200882003 /* Exceptions for "CallerIDExtension" folder in "CallerIDExtension" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
@@ -71,6 +113,22 @@
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
+		8271B50630C0652B00A9C882 /* ScamScreenDetection */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				8271B50F30C0652B00A9C882 /* Exceptions for "ScamScreenDetection" folder in "ScamScreenDetection" target */,
+			);
+			path = ScamScreenDetection;
+			sourceTree = "<group>";
+		};
+		8271B51B30C065E000A9C882 /* ScamNotificationContent */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				8271B52530C065E000A9C882 /* Exceptions for "ScamNotificationContent" folder in "ScamNotificationContent" target */,
+			);
+			path = ScamNotificationContent;
+			sourceTree = "<group>";
+		};
 		82807F8D30B7078100882003 /* CallerIDExtension */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
@@ -87,6 +145,23 @@
 			buildActionMask = 2147483647;
 			files = (
 				1832C5EEEC168EEC9EA18F35 /* libPods-myuiapp.a in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		8271B50030C0652B00A9C882 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				8271B50530C0652B00A9C882 /* ReplayKit.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		8271B51330C065E000A9C882 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				8271B51A30C065E000A9C882 /* UserNotificationsUI.framework in Frameworks */,
+				8271B51830C065E000A9C882 /* UserNotifications.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -129,6 +204,9 @@
 			children = (
 				ED297162215061F000B7C4FE /* JavaScriptCore.framework */,
 				0C72846EA835CA0E624638E6 /* libPods-myuiapp.a */,
+				8271B50430C0652B00A9C882 /* ReplayKit.framework */,
+				8271B51730C065E000A9C882 /* UserNotifications.framework */,
+				8271B51930C065E000A9C882 /* UserNotificationsUI.framework */,
 			);
 			name = Frameworks;
 			sourceTree = "<group>";
@@ -151,9 +229,12 @@
 		83CBB9F61A601CBA00E9B192 = {
 			isa = PBXGroup;
 			children = (
+				8271B52A30C0675300A9C882 /* ScreenBroadcastPickerManager.m */,
 				13B07FAE1A68108700A75B9A /* myuiapp */,
 				832341AE1AAA6A7D00B99B32 /* Libraries */,
 				82807F8D30B7078100882003 /* CallerIDExtension */,
+				8271B50630C0652B00A9C882 /* ScamScreenDetection */,
+				8271B51B30C065E000A9C882 /* ScamNotificationContent */,
 				83CBBA001A601CBA00E9B192 /* Products */,
 				2D16E6871FA4F8E400B85C8A /* Frameworks */,
 				028865D7362F86A50B6F42D6 /* Pods */,
@@ -169,6 +250,8 @@
 			children = (
 				13B07F961A680F5B00A75B9A /* myuiapp.app */,
 				82807F8C30B7078100882003 /* CallerIDExtension.appex */,
+				8271B50330C0652B00A9C882 /* ScamScreenDetection.appex */,
+				8271B51630C065E000A9C882 /* ScamNotificationContent.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -212,11 +295,53 @@
 			);
 			dependencies = (
 				82807F9230B7078100882003 /* PBXTargetDependency */,
+				8271B50B30C0652B00A9C882 /* PBXTargetDependency */,
+				8271B52330C065E000A9C882 /* PBXTargetDependency */,
 			);
 			name = myuiapp;
 			productName = myuiapp;
 			productReference = 13B07F961A680F5B00A75B9A /* myuiapp.app */;
 			productType = "com.apple.product-type.application";
+		};
+		8271B50230C0652B00A9C882 /* ScamScreenDetection */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 8271B51030C0652B00A9C882 /* Build configuration list for PBXNativeTarget "ScamScreenDetection" */;
+			buildPhases = (
+				8271B4FF30C0652B00A9C882 /* Sources */,
+				8271B50030C0652B00A9C882 /* Frameworks */,
+				8271B50130C0652B00A9C882 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				8271B50630C0652B00A9C882 /* ScamScreenDetection */,
+			);
+			name = ScamScreenDetection;
+			productName = ScamScreenDetection;
+			productReference = 8271B50330C0652B00A9C882 /* ScamScreenDetection.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		8271B51530C065E000A9C882 /* ScamNotificationContent */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 8271B52630C065E000A9C882 /* Build configuration list for PBXNativeTarget "ScamNotificationContent" */;
+			buildPhases = (
+				8271B51230C065E000A9C882 /* Sources */,
+				8271B51330C065E000A9C882 /* Frameworks */,
+				8271B51430C065E000A9C882 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				8271B51B30C065E000A9C882 /* ScamNotificationContent */,
+			);
+			name = ScamNotificationContent;
+			productName = ScamNotificationContent;
+			productReference = 8271B51630C065E000A9C882 /* ScamNotificationContent.appex */;
+			productType = "com.apple.product-type.app-extension";
 		};
 		82807F8B30B7078100882003 /* CallerIDExtension */ = {
 			isa = PBXNativeTarget;
@@ -250,6 +375,12 @@
 					13B07F861A680F5B00A75B9A = {
 						LastSwiftMigration = 1250;
 					};
+					8271B50230C0652B00A9C882 = {
+						CreatedOnToolsVersion = 26.1.1;
+					};
+					8271B51530C065E000A9C882 = {
+						CreatedOnToolsVersion = 26.1.1;
+					};
 					82807F8B30B7078100882003 = {
 						CreatedOnToolsVersion = 26.1.1;
 					};
@@ -270,6 +401,8 @@
 			targets = (
 				13B07F861A680F5B00A75B9A /* myuiapp */,
 				82807F8B30B7078100882003 /* CallerIDExtension */,
+				8271B50230C0652B00A9C882 /* ScamScreenDetection */,
+				8271B51530C065E000A9C882 /* ScamNotificationContent */,
 			);
 		};
 /* End PBXProject section */
@@ -283,6 +416,20 @@
 				13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */,
 				3E461D99554A48A4959DE609 /* SplashScreen.storyboard in Resources */,
 				97EB71EA386E630BB9F63237 /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		8271B50130C0652B00A9C882 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		8271B51430C065E000A9C882 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -415,8 +562,23 @@
 			buildActionMask = 2147483647;
 			files = (
 				F11748422D0307B40044C1D9 /* AppDelegate.swift in Sources */,
+				8271B52B30C0675300A9C882 /* ScreenBroadcastPickerManager.m in Sources */,
 				F11748442D0307B40044C1D9 /* SceneDelegate.swift in Sources */,
 				BCA3FB8F534A696ECF244ABD /* ExpoModulesProvider.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		8271B4FF30C0652B00A9C882 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		8271B51230C065E000A9C882 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -430,6 +592,16 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
+		8271B50B30C0652B00A9C882 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 8271B50230C0652B00A9C882 /* ScamScreenDetection */;
+			targetProxy = 8271B50A30C0652B00A9C882 /* PBXContainerItemProxy */;
+		};
+		8271B52330C065E000A9C882 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 8271B51530C065E000A9C882 /* ScamNotificationContent */;
+			targetProxy = 8271B52230C065E000A9C882 /* PBXContainerItemProxy */;
+		};
 		82807F9230B7078100882003 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = 82807F8B30B7078100882003 /* CallerIDExtension */;
@@ -505,6 +677,192 @@
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 				VERSIONING_SYSTEM = "apple-generic";
+			};
+			name = Release;
+		};
+		8271B50D30C0652B00A9C882 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CODE_SIGN_ENTITLEMENTS = ScamScreenDetection/ScamScreenDetection.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = 2XLHULN5U4;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = ScamScreenDetection/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = ScamScreenDetection;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				IPHONEOS_DEPLOYMENT_TARGET = 26.1;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MARKETING_VERSION = 1.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				OTHER_SWIFT_FLAGS = "$(inherited) -D EXPO_CONFIGURATION_DEBUG";
+				PRODUCT_BUNDLE_IDENTIFIER = com.fishball0.x0.myuiapp.ScamScreenDetection;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		8271B50E30C0652B00A9C882 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CODE_SIGN_ENTITLEMENTS = ScamScreenDetection/ScamScreenDetection.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = 2XLHULN5U4;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = ScamScreenDetection/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = ScamScreenDetection;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				IPHONEOS_DEPLOYMENT_TARGET = 26.1;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MARKETING_VERSION = 1.0;
+				MTL_FAST_MATH = YES;
+				OTHER_SWIFT_FLAGS = "$(inherited) -D EXPO_CONFIGURATION_RELEASE";
+				PRODUCT_BUNDLE_IDENTIFIER = com.fishball0.x0.myuiapp.ScamScreenDetection;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		8271B52730C065E000A9C882 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CODE_SIGN_ENTITLEMENTS = ScamNotificationContent/ScamNotificationContent.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = 2XLHULN5U4;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = ScamNotificationContent/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = ScamNotificationContent;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				IPHONEOS_DEPLOYMENT_TARGET = 26.1;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MARKETING_VERSION = 1.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				OTHER_SWIFT_FLAGS = "$(inherited) -D EXPO_CONFIGURATION_DEBUG";
+				PRODUCT_BUNDLE_IDENTIFIER = com.fishball0.x0.myuiapp.ScamNotificationContent;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		8271B52830C065E000A9C882 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CODE_SIGN_ENTITLEMENTS = ScamNotificationContent/ScamNotificationContent.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = 2XLHULN5U4;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = ScamNotificationContent/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = ScamNotificationContent;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				IPHONEOS_DEPLOYMENT_TARGET = 26.1;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MARKETING_VERSION = 1.0;
+				MTL_FAST_MATH = YES;
+				OTHER_SWIFT_FLAGS = "$(inherited) -D EXPO_CONFIGURATION_RELEASE";
+				PRODUCT_BUNDLE_IDENTIFIER = com.fishball0.x0.myuiapp.ScamNotificationContent;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Release;
 		};
@@ -745,6 +1103,24 @@
 			buildConfigurations = (
 				13B07F941A680F5B00A75B9A /* Debug */,
 				13B07F951A680F5B00A75B9A /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		8271B51030C0652B00A9C882 /* Build configuration list for PBXNativeTarget "ScamScreenDetection" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				8271B50D30C0652B00A9C882 /* Debug */,
+				8271B50E30C0652B00A9C882 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		8271B52630C065E000A9C882 /* Build configuration list for PBXNativeTarget "ScamNotificationContent" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				8271B52730C065E000A9C882 /* Debug */,
+				8271B52830C065E000A9C882 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
