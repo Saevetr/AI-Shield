@@ -104,7 +104,13 @@ async function analyzeDatabase(text, port) {
             method: "POST",
 
             headers: {
-                "Content-Type": "application/json"
+                "Content-Type": "application/json",
+                ...(process.env.LINE_ONLY_MODE === "true"
+                    ? {
+                        "x-line-internal-key":
+                            process.env.LINE_INTERNAL_API_KEY
+                    }
+                    : {})
             },
 
             body: JSON.stringify({

@@ -175,6 +175,20 @@ app.get("/api/health", (req, res) => {
     });
 });
 
+
+// 螢幕防護 API 使用獨立授權驗證
+const screenDetectionRoutes = require("./routes/screenDetection");
+
+app.use("/api/check", (req, res, next) => {
+    if (
+        req.method === "POST" &&
+        ["/screen-session", "/analyze-screen"].includes(req.path)
+    ) {
+        return screenDetectionRoutes(req, res, next);
+    }
+    next();
+});
+
 // 僅允許 LINE 所需的查詢 API
 const allowedCheckPaths = new Set([
     "/check-phone",
