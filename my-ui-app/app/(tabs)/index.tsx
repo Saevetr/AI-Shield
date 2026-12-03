@@ -1,7 +1,4 @@
 import { AppState as HomeAppState } from "react-native";
-import {
-  Platform,
-} from "react-native";
 import { API_BASE_URL } from "../../utils/apiConfig";
 ﻿
 import { useCallback, useEffect, useState } from "react";
@@ -9,12 +6,9 @@ import { Ionicons } from "@expo/vector-icons";
 import { Text } from "@/components/app-text";
 import { router, useFocusEffect } from "expo-router";
 import {
-  Alert,
   Image,
-  Linking,
   SafeAreaView,
   ScrollView,
-  Switch,
   TouchableOpacity,
   View,
 } from "react-native";
@@ -23,12 +17,6 @@ import { getSavedProfile } from "@/utils/profile";
 import { APP_ROUTES } from "@/constants/app-routes";
 
 import { homeStyles as styles } from "../../styles/tabs.styles";
-const ScreenBroadcastPicker = Platform.OS === "ios"
-  ? require("../../modules/screen-protection/src/ScreenProtectionView").default
-  : null;
-const ScreenProtection = Platform.OS === "ios"
-  ? require("expo").requireOptionalNativeModule("ScreenProtection")
-  : null;
 const secondaryActions = [
   {
     title: "訊息分析",
@@ -87,35 +75,7 @@ const getRandomAntiFraudImage = (currentImage?: string) => {
 
   return imagePool[Math.floor(Math.random() * imagePool.length)];
 };
-const LINE_BOT_URL = "https://lin.ee/u1DovSF";
-
-const openLineBot = async () => {
-  try {
-    await Linking.openURL(LINE_BOT_URL);
-  } catch {
-    Alert.alert(
-      "無法開啟 LINE",
-      "請確認網路連線，或至 LINE 搜尋 @322ytkwc。"
-    );
-  }
-};
-
-const compactCard = { flex: 1, minWidth: 0, backgroundColor: "#E1F5E9", borderColor: "#B9E4C9", borderWidth: 1, borderRadius: 16, padding: 12, gap: 5 } as const;
-
 export default function HomeScreen() {
-  const [screenActive, setScreenActive] = useState(false);
-  const [showPicker, setShowPicker] = useState(false);
-  useEffect(() => {
-    if (!ScreenProtection) return;
-    const refresh = () => ScreenProtection.getStatus().then((active: boolean) => {
-      setScreenActive(active);
-      if (active) setShowPicker(false);
-    }).catch(() => {});
-    refresh();
-    const timer = setInterval(refresh, 2000);
-    const sub = HomeAppState.addEventListener("change", refresh);
-    return () => { clearInterval(timer); sub.remove(); };
-  }, []);
   const [policeAntiFraudImage, setPoliceAntiFraudImage] = useState(() =>
     getRandomAntiFraudImage()
   );
@@ -354,82 +314,7 @@ export default function HomeScreen() {
         </View>
 
 
-        <View style={{ flexDirection: "row", gap: 10, marginBottom: 12 }}>
-          <TouchableOpacity style={compactCard} onPress={openLineBot} activeOpacity={0.82}>
-            <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
-              <Image source={require("@/assets/images/line.png")} style={{ width: 30, height: 30 }} resizeMode="contain" />
-              <Ionicons name="chevron-forward" size={18} color="#477B62" />
-            </View>
-            <Text style={[styles.knowledgeTitle, { fontSize: 15 }]}>LINE 防詐助手</Text>
-            <Text style={[styles.knowledgeText, { fontSize: 12 }]}>即時查詢與分析</Text>
-          </TouchableOpacity>
-          <TouchableOpacity style={compactCard} onPress={() => router.push("/caller-id" as never)} activeOpacity={0.82}>
-            <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
-              <Ionicons name="shield-checkmark" size={30} color="#477B62" />
-              <Ionicons name="chevron-forward" size={18} color="#477B62" />
-            </View>
-            <Text style={[styles.knowledgeTitle, { fontSize: 15 }]}>來電辨識防護</Text>
-            <Text style={[styles.knowledgeText, { fontSize: 12 }]}>辨識可疑來電</Text>
-          </TouchableOpacity>
-        </View>
-        <View style={[styles.knowledgeCard, { backgroundColor: "#E1F5E9", borderColor: "#B9E4C9", borderWidth: 1, marginBottom: 12, paddingVertical: 10 }]}>
-          <View style={styles.knowledgeIconCircle}>
-            <Ionicons name="scan-outline" size={28} color="#477B62" />
-          </View>
-          <View style={styles.knowledgeBody}>
-            <Text style={styles.knowledgeTitle}>即時螢幕防護</Text>
-            <Text style={styles.knowledgeText}>聊天訊息風險偵測</Text>
-          </View>
-          <Switch
-            value={screenActive || showPicker}
-            trackColor={{
-              false: "#BFC8C5",
-              true: "#34C759"
-            }}
-            onValueChange={(next) => {
-              if (screenActive) {
-                Alert.alert(
-                  "停止防護",
-                  "請透過 iOS 紅色錄製圖示停止螢幕共享。"
-                );
-                return;
-              }
 
-              if (!next) {
-                setShowPicker(false);
-                ScreenProtection?.setCloudSession("", 0).catch(() => {});
-                return;
-              }
-              if (!ScreenProtection) return;
-              Alert.alert("啟用即時螢幕防護", "同意將新增辨識文字傳送至 Render、Azure 及 Gemini 進行分析。展示請使用虛構訊息，避免私人資料。", [
-                {text: "取消", style: "cancel"},
-                {text: "同意並啟用", onPress: async () => {
-                  try {
-                    const device = await ScreenProtection.deviceCredential();
-                    if (!device.key || !device.fingerprint) throw new Error("無法建立裝置憑證");
-                    const res = await fetch("https://ai-shield-15cy.onrender.com/api/check/screen-session", {method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({deviceKey: device.key})});
-                    if (res.status === 403) {
-                      await ScreenProtection.setCloudSession("", 0);
-                      Alert.alert("等待管理者核准", "請將裝置識別碼交給管理者。核准後重新開啟防護。", [{text:"關閉"}, {text:"複製裝置識別碼", onPress: () => ScreenProtection.copyApprovalID(device.fingerprint)}]);
-                      return;
-                    }
-                    if (!res.ok || !(await res.json()).approved) throw new Error(`HTTP ${res.status}`);
-                    if (!await ScreenProtection.setCloudSession("device." + device.key, 8640000000000000)) throw new Error("App Group unavailable");
-                    await ScreenProtection.requestNotifications();
-                    setShowPicker(true);
-                  } catch (e) { Alert.alert("授權失敗", String(e)); }
-                }}
-              ]);
-            }}
-          />
-        </View>
-
-        {showPicker && ScreenBroadcastPicker && (
-          <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", padding: 12 }}>
-            <Text>點擊右側開始或停止螢幕共享</Text>
-            <ScreenBroadcastPicker style={{ width: 52, height: 44 }} />
-          </View>
-        )}
         <TouchableOpacity
           style={styles.knowledgeCard}
           onPress={() => router.navigate(APP_ROUTES.antiFraudInfo as never)}

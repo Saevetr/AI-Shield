@@ -36,7 +36,7 @@ npm 或 yarn
 2. 安裝與執行
 前端 (Client)
 Bash
-cd client
+cd my
 npm install
 npx expo start
 掃描終端機顯示的 QR Code 即可在 Expo Go 中開啟。
@@ -63,3 +63,6 @@ node index.js
 開發者: [李宜庭 / Saevetr]
 
 學校: 國立雲林科技大學 (YunTech) - 資訊管理系
+
+開啟QR code指令 npx expo start
+一定要同個網路

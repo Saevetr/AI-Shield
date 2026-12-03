@@ -231,7 +231,12 @@ test("低風險及無法辨識圖片不通知", async () => {
         {...high, riskLevel: "low"},
         {...high, riskLevel: "medium"},
         {...high, readable: false},
-        {...high, type: "textAnalysis"},
+        {...high, type: "textAnalysis", riskLevel: "low"},
+        {...high, type: "textAnalysis", riskLevel: "medium"},
+        {...high, type: "textAnalysis", readable: false},
+        {type: "lookupResult", command: "電話查詢", level: "low"},
+        {type: "lookupResult", command: "LINE ID 查詢", level: "medium"},
+        {...high, type: "unknown"},
         "分析失敗"
     ]) {
         assert.equal(
@@ -244,6 +249,36 @@ test("低風險及無法辨識圖片不通知", async () => {
 
     assert.equal(sent.length, 0);
 });
+
+
+test("高風險文字分析通知親友", async () => {
+    const {g, pair, send, sent} = setup();
+    const token = pair();
+
+    const result = await g.notifyHighRisk(
+        "A", {...high, type: "textAnalysis"}, send, token
+    );
+
+    assert.equal(result.sent, true);
+    assert.equal(sent.length, 1);
+});
+
+for (const command of ["電話查詢", "LINE ID 查詢"]) {
+    test(`高風險${command}通知親友`, async () => {
+        const {g, pair, send, sent} = setup();
+        const token = pair();
+
+        const result = await g.notifyHighRisk(
+            "A",
+            {type: "lookupResult", command, level: "high"},
+            send,
+            token
+        );
+
+        assert.equal(result.sent, true);
+        assert.equal(sent.length, 1);
+    });
+}
 
 test("五分鐘冷卻避免重複通知", async () => {
     const {g, pair, send, advance} = setup();

@@ -3,9 +3,12 @@ import { API_BASE_URL } from "../../utils/apiConfig";
 import { Ionicons } from "@expo/vector-icons";
 import { Text } from "@/components/app-text";
 import { router, useFocusEffect } from "expo-router";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   Alert,
+  AppState as HomeAppState,
+  Platform,
+  Switch,
   Image,
   Linking,
   Modal,
@@ -21,6 +24,25 @@ import { FONT_SIZE_OPTIONS, useFontSize } from "@/utils/fontSize";
 import { DEFAULT_PROFILE, getSavedProfile, syncProfileWithBackend } from "@/utils/profile";
 import { APP_ROUTES } from "@/constants/app-routes";
 
+const ScreenBroadcastPicker = Platform.OS === "ios"
+  ? require("../../modules/screen-protection/src/ScreenProtectionView").default
+  : null;
+const ScreenProtection = Platform.OS === "ios"
+  ? require("expo").requireOptionalNativeModule("ScreenProtection")
+  : null;
+const LINE_BOT_URL = "https://lin.ee/u1DovSF";
+
+const openLineBot = async () => {
+  try {
+    await Linking.openURL(LINE_BOT_URL);
+  } catch {
+    Alert.alert(
+      "無法開啟 LINE",
+      "請確認網路連線，或至 LINE 搜尋 @322ytkwc。"
+    );
+  }
+};
+
 type MenuRow = {
   badge?: string;
   description: string;
@@ -35,6 +57,20 @@ const showComingSoon = (title: string) => {
 };
 
 export default function ProfileScreen() {
+  const [screenActive, setScreenActive] = useState(false);
+  const [showPicker, setShowPicker] = useState(false);
+  useEffect(() => {
+    if (!ScreenProtection) return;
+    const refresh = () => ScreenProtection.getStatus().then((active: boolean) => {
+      setScreenActive(active);
+      if (active) setShowPicker(false);
+    }).catch(() => {});
+    refresh();
+    const timer = setInterval(refresh, 2000);
+    const sub = HomeAppState.addEventListener("change", refresh);
+    return () => { clearInterval(timer); sub.remove(); };
+  }, []);
+
   const API_URL =
     API_BASE_URL;
 
@@ -249,6 +285,92 @@ export default function ProfileScreen() {
             <Text style={styles.noticeTitle}>防詐守護方案</Text>
             <Text style={styles.noticeText}>完成個人資料後，可獲得更精準的提醒與服務。</Text>
           </View>
+        </View>
+
+
+        <View style={[styles.menuCard, { marginBottom: 12 }]}>
+          <TouchableOpacity
+            style={styles.menuRow}
+            onPress={openLineBot}
+            activeOpacity={0.76}
+          >
+            <View style={styles.menuIconBox}>
+              <Image
+                source={require("@/assets/images/line.png")}
+                style={{ width: 26, height: 26 }}
+                resizeMode="contain"
+              />
+            </View>
+            <View style={styles.menuContent}>
+              <Text style={styles.menuTitle}>LINE 防詐助手</Text>
+              <Text style={styles.menuDescription}>
+                即時查詢與分析、親友守護
+              </Text>
+            </View>
+            <Ionicons name="chevron-forward" size={18} color="#b5c0cf" />
+          </TouchableOpacity>
+
+          {Platform.OS === "ios" && (
+            <View style={[styles.menuRow, styles.lastMenuRow]}>
+              <View style={styles.menuIconBox}>
+                <Ionicons name="scan-outline" size={22} color="#397bf2" />
+              </View>
+              <View style={styles.menuContent}>
+                <Text style={styles.menuTitle}>即時螢幕防護</Text>
+                <Text style={styles.menuDescription}>
+                  聊天訊息風險偵測
+                </Text>
+              </View>
+          <Switch
+            value={screenActive || showPicker}
+            trackColor={{
+              false: "#BFC8C5",
+              true: "#34C759"
+            }}
+            onValueChange={(next) => {
+              if (screenActive) {
+                Alert.alert(
+                  "停止防護",
+                  "請透過 iOS 紅色錄製圖示停止螢幕共享。"
+                );
+                return;
+              }
+
+              if (!next) {
+                setShowPicker(false);
+                ScreenProtection?.setCloudSession("", 0).catch(() => {});
+                return;
+              }
+              if (!ScreenProtection) return;
+              Alert.alert("啟用即時螢幕防護", "同意將新增辨識文字傳送至 Render、Azure 及 Gemini 進行分析。展示請使用虛構訊息，避免私人資料。", [
+                {text: "取消", style: "cancel"},
+                {text: "同意並啟用", onPress: async () => {
+                  try {
+                    const device = await ScreenProtection.deviceCredential();
+                    if (!device.key || !device.fingerprint) throw new Error("無法建立裝置憑證");
+                    const res = await fetch("https://ai-shield-15cy.onrender.com/api/check/screen-session", {method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({deviceKey: device.key})});
+                    if (res.status === 403) {
+                      await ScreenProtection.setCloudSession("", 0);
+                      Alert.alert("等待管理者核准", "請將裝置識別碼交給管理者。核准後重新開啟防護。", [{text:"關閉"}, {text:"複製裝置識別碼", onPress: () => ScreenProtection.copyApprovalID(device.fingerprint)}]);
+                      return;
+                    }
+                    if (!res.ok || !(await res.json()).approved) throw new Error(`HTTP ${res.status}`);
+                    if (!await ScreenProtection.setCloudSession("device." + device.key, 8640000000000000)) throw new Error("App Group unavailable");
+                    await ScreenProtection.requestNotifications();
+                    setShowPicker(true);
+                  } catch (e) { Alert.alert("授權失敗", String(e)); }
+                }}
+              ]);
+            }}
+          />
+            </View>
+          )}
+        {showPicker && ScreenBroadcastPicker && (
+          <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", padding: 12 }}>
+            <Text>點擊右側開始或停止螢幕共享</Text>
+            <ScreenBroadcastPicker style={{ width: 52, height: 44 }} />
+          </View>
+        )}
         </View>
 
         <View style={styles.menuCard}>
