@@ -3,6 +3,11 @@ const { readFileSync } = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
 
+const {
+  buildUrlIndex,
+  searchUrlIndex
+} = require("../services/url-detection/urlIndex");
+
 // Run production route handlers without database credentials or network access.
 module.exports = function createHarness({ reports = [], blacklist = [], fraud = [], ...options } = {}) {
   const state = {
@@ -26,6 +31,18 @@ module.exports = function createHarness({ reports = [], blacklist = [], fraud = 
           assert.match(sql, /WHERE r.user_id = \?/);
           return [state.reports.filter((row) => row.user_id === params[0])
             .map((row) => ({ ...row, ...state.fraud.find((item) => item.fraud_id === row.fraud_id) }))];
+        }
+        if (/FROM keyword/.test(sql)) {
+          return [(options.keywords || [])
+            .filter(row =>
+              String(row.keyword || "").trim().length >= 2 &&
+              clean(params[0]).includes(clean(row.keyword))
+            )
+            .sort((a, b) =>
+              Number(b.risk_score || 0) -
+              Number(a.risk_score || 0)
+            )
+            .slice(0, 30)];
         }
         if (/FROM fraud_database/.test(sql)) {
           return [state.fraud.filter((row) => sql.includes("'PHONE'")
@@ -84,7 +101,42 @@ module.exports = function createHarness({ reports = [], blacklist = [], fraud = 
     require: (name) => {
       if (name === "express") return { Router: () => router };
       if (name === "./db") return db;
-      throw new Error(`Unexpected import: ${name}`);
+
+      if (name === "../services/url-detection/urlCache") {
+        return {
+          async searchCachedUrls(message) {
+            if (options.failUrlCache) {
+              throw new Error("Mock URL cache unavailable");
+            }
+
+            const rows = state.fraud.filter(row =>
+              String(row.fraud_type).toUpperCase() === "URL"
+            );
+
+            return searchUrlIndex(
+              message,
+              buildUrlIndex(rows)
+            );
+          },
+
+          getCacheStatus() {
+            return {
+              ready: !options.failUrlCache,
+              stale: Boolean(options.staleUrlCache),
+              usable: !options.failUrlCache
+            };
+          }
+        };
+      }
+      if (name === "../services/url-detection/urlRisk") {
+        return require("../services/url-detection/urlRisk");
+      }
+
+      if (name === "../services/hybrid-risk/engine") {
+          return require("../services/hybrid-risk/engine");
+        }
+
+        throw new Error(`Unexpected import: ${name}`);
     },
     module: { exports: {} }, console: { error() {}, warn() {} },
   });

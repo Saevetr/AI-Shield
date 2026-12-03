@@ -1,0 +1,167 @@
+{
+  "type": "development-replay",
+  "independentValidation": false,
+  "fullReevaluation": false,
+  "summary": [
+    {
+      "版本": "v1",
+      "正確": 10,
+      "錯誤": 1,
+      "未知": 7,
+      "失敗": 2,
+      "有效判定準確率": "90.91%",
+      "判定覆蓋率": "55.00%"
+    },
+    {
+      "版本": "v2",
+      "正確": 17,
+      "錯誤": 1,
+      "未知": 0,
+      "失敗": 2,
+      "有效判定準確率": "94.44%",
+      "判定覆蓋率": "90.00%"
+    }
+  ],
+  "rows": [
+    {
+      "id": 1,
+      "category": "假投資",
+      "expectedScam": true,
+      "v1": "high",
+      "v2": "high"
+    },
+    {
+      "id": 2,
+      "category": "假客服",
+      "expectedScam": true,
+      "v1": "high",
+      "v2": "high"
+    },
+    {
+      "id": 3,
+      "category": "假冒警察",
+      "expectedScam": true,
+      "v1": "high",
+      "v2": "high"
+    },
+    {
+      "id": 4,
+      "category": "假冒親友",
+      "expectedScam": true,
+      "v1": "high",
+      "v2": "high"
+    },
+    {
+      "id": 5,
+      "category": "假貸款",
+      "expectedScam": true,
+      "v1": "high",
+      "v2": "high"
+    },
+    {
+      "id": 6,
+      "category": "假中獎",
+      "expectedScam": true,
+      "v1": "high",
+      "v2": "high"
+    },
+    {
+      "id": 7,
+      "category": "感情詐騙",
+      "expectedScam": true,
+      "v1": "high",
+      "v2": "high"
+    },
+    {
+      "id": 8,
+      "category": "假求職",
+      "expectedScam": true,
+      "v1": "high",
+      "v2": "high"
+    },
+    {
+      "id": 9,
+      "category": "釣魚網址",
+      "expectedScam": true,
+      "v1": "high",
+      "v2": "high"
+    },
+    {
+      "id": 10,
+      "category": "假包裹",
+      "expectedScam": true,
+      "v1": "high",
+      "v2": "high"
+    },
+    {
+      "id": 11,
+      "category": "日常對話",
+      "expectedScam": false,
+      "v1": "unknown",
+      "v2": "low"
+    },
+    {
+      "id": 12,
+      "category": "正常轉帳",
+      "expectedScam": false,
+      "v1": "unknown",
+      "v2": "low"
+    },
+    {
+      "id": 13,
+      "category": "防詐宣導",
+      "expectedScam": false,
+      "v1": "medium",
+      "v2": "medium"
+    },
+    {
+      "id": 14,
+      "category": "正常投資討論",
+      "expectedScam": false,
+      "v1": "ERROR",
+      "v2": "ERROR"
+    },
+    {
+      "id": 15,
+      "category": "正常客服",
+      "expectedScam": false,
+      "v1": "unknown",
+      "v2": "low"
+    },
+    {
+      "id": 16,
+      "category": "正常親友",
+      "expectedScam": false,
+      "v1": "unknown",
+      "v2": "low"
+    },
+    {
+      "id": 17,
+      "category": "正常付款",
+      "expectedScam": false,
+      "v1": "unknown",
+      "v2": "low"
+    },
+    {
+      "id": 18,
+      "category": "正常催促",
+      "expectedScam": false,
+      "v1": "unknown",
+      "v2": "low"
+    },
+    {
+      "id": 19,
+      "category": "相似網域",
+      "expectedScam": false,
+      "v1": "ERROR",
+      "v2": "ERROR"
+    },
+    {
+      "id": 20,
+      "category": "正常金融知識",
+      "expectedScam": false,
+      "v1": "unknown",
+      "v2": "low"
+    }
+  ]
+}

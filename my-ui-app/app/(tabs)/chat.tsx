@@ -1,3 +1,6 @@
+import { offlineAuthHeaders } from "../../utils/offlineSession";
+import { IS_OFFLINE_MODE } from "../../utils/apiConfig";
+import { API_BASE_URL } from "../../utils/apiConfig";
 import { Ionicons } from "@expo/vector-icons";
 import { Text, TextInput } from "@/components/app-text";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -98,7 +101,7 @@ const WELCOME_MESSAGE: ChatMessage = {
 };
 
 const API_URL =
-  process.env.EXPO_PUBLIC_API_URL || "https://ai-shield-m68d.onrender.com";
+  API_BASE_URL;
 const BACKEND_URL = `${API_URL}/api/analyze-scam`;
 
 export default function ChatScreen() {
@@ -125,7 +128,7 @@ export default function ChatScreen() {
     let isMounted = true;
     const loadCachedChat = async () => {
       try {
-        const cached = await AsyncStorage.getItem(STORAGE_KEY);
+        const cached = (IS_OFFLINE_MODE ? null : await AsyncStorage.getItem(STORAGE_KEY));
         if (cached && isMounted) {
           const parsed = JSON.parse(cached);
           if (Array.isArray(parsed) && parsed.length > 0) {
@@ -146,7 +149,9 @@ export default function ChatScreen() {
     (next: ChatMessage[] | ((prev: ChatMessage[]) => ChatMessage[])) => {
       setMessages((prev) => {
         const updated = typeof next === "function" ? next(prev) : next;
-        AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(updated)).catch(() => {});
+        if (!IS_OFFLINE_MODE) {
+          AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(updated)).catch(() => {});
+        }
         return updated;
       });
     },
@@ -250,7 +255,9 @@ export default function ChatScreen() {
         text: "確定清空",
         style: "destructive",
         onPress: async () => {
-          await AsyncStorage.removeItem(STORAGE_KEY);
+          if (!IS_OFFLINE_MODE) {
+            await AsyncStorage.removeItem(STORAGE_KEY);
+          }
           const persistentImages = messages
             .filter((item) => item.type === "image" && item.uri?.includes("/chat-image-"))
             .map((item) => item.uri as string);
@@ -406,6 +413,15 @@ export default function ChatScreen() {
 
   // 🚀 發送即時語音轉出的文字送交後端進行深度防詐分析
   const sendTranscribedText = async (transcribedText: string) => {
+    if (IS_OFFLINE_MODE) {
+      try {
+        await offlineAuthHeaders();
+      } catch {
+        Alert.alert("請重新登入", "本機會員登入已失效");
+        return;
+      }
+    }
+
     if (!transcribedText.trim()) return;
 
     const timestamp = Date.now().toString();
@@ -426,7 +442,11 @@ export default function ChatScreen() {
     try {
       const response = await fetch(BACKEND_URL, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          ...(await offlineAuthHeaders())
+        },
+        redirect: "error",
         body: JSON.stringify({
           text: `[🎙️ 來電/對話語音即時轉文字內容]: "${transcribedText}"\n請扮演台灣專業防詐專家，針對上述對話語音內容進行深度詐騙意圖、情緒壓迫特徵辨識，評估詐騙風險指數 (0-100%)，並給出核心警告原因與具體防範處置建議。`,
         }),
@@ -456,6 +476,15 @@ export default function ChatScreen() {
 
   // 🚀 核心：發送文字與圖片分析
   const handleSend = async () => {
+    if (IS_OFFLINE_MODE) {
+      try {
+        await offlineAuthHeaders();
+      } catch {
+        Alert.alert("請重新登入", "本機會員登入已失效");
+        return;
+      }
+    }
+
     const trimmedMessage = message.trim();
 
     if (!trimmedMessage && !selectedImage) return;
@@ -497,6 +526,7 @@ export default function ChatScreen() {
           httpMethod: "POST",
           uploadType: FileSystem.FileSystemUploadType.MULTIPART,
           fieldName: "scamImage",
+          headers: await offlineAuthHeaders(),
           parameters: {
             text: `${trimmedMessage || "請分析這張聊天截圖。"}\n\n請額外分析對話中的心理操控手法。請只回傳有效 JSON，不要使用 Markdown，格式為：{"quote":"截圖中最具代表性的原句；沒有則填空字串","alert":"一句簡短風險提示","signals":[{"label":"情緒勒索","score":0},{"label":"信任施壓","score":0},{"label":"金錢要求","score":0}],"summary":"簡短說明判斷依據及建議"}。score 為 0 到 100 的風險指標；沒有證據的指標請給低分，不可臆測截圖中不存在的對話。`,
           },
@@ -516,7 +546,11 @@ export default function ChatScreen() {
         // 💬 純文字時：使用 JSON 發送
         const response = await fetch(BACKEND_URL, {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: {
+          "Content-Type": "application/json",
+          ...(await offlineAuthHeaders())
+        },
+        redirect: "error",
           body: JSON.stringify({
             text: trimmedMessage,
           }),

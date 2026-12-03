@@ -1,3 +1,5 @@
+import { memberFetch } from "../utils/memberFetch";
+import { API_BASE_URL } from "../utils/apiConfig";
 import { Ionicons } from "@expo/vector-icons";
 import { Text, TextInput } from "@/components/app-text";
 import { router, useFocusEffect } from "expo-router";
@@ -18,7 +20,7 @@ import {
 import { getCurrentUser } from "@/utils/auth";
 
 const API_BASE =
-  process.env.EXPO_PUBLIC_API_URL || "https://ai-shield-m68d.onrender.com";
+  API_BASE_URL;
 
 const filterTabs = ["全部", "電話", "LINE ID"] as const;
 
@@ -101,7 +103,7 @@ export default function BlacklistScreen() {
       if (activeTab !== "全部") queryParts.push(`type=${encodeURIComponent(activeTab)}`);
       url += queryParts.join("&");
 
-      const res = await fetch(url);
+      const res = await memberFetch(url);
 
       if (!res.ok) {
         throw new Error(`HTTP ${res.status}`);
@@ -161,7 +163,7 @@ export default function BlacklistScreen() {
       const currentUserId = currentUser?.user_id || currentUser?.userId || null;
       if (!currentUserId) throw new Error("請重新登入後再加入黑名單。");
 
-      const res = await fetch(`${API_BASE}/api/check/blacklist`, {
+      const res = await memberFetch(`${API_BASE}/api/check/blacklist`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -199,7 +201,7 @@ export default function BlacklistScreen() {
       if (!currentUserId) throw new Error("請重新登入後管理個人黑名單。");
       const deleteUrl = `${API_BASE}/api/check/blacklist/${item.id}?userId=${encodeURIComponent(currentUserId)}`;
 
-      const res = await fetch(deleteUrl, {
+      const res = await memberFetch(deleteUrl, {
         method: "DELETE",
       });
 

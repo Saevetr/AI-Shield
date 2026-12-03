@@ -1,3 +1,6 @@
+import { IS_OFFLINE_MODE } from "../utils/apiConfig";
+import { memberFetch } from "../utils/memberFetch";
+import { API_BASE_URL } from "../utils/apiConfig";
 import { Ionicons } from "@expo/vector-icons";
 import { Text, TextInput } from "@/components/app-text";
 import { router } from "expo-router";
@@ -25,6 +28,11 @@ type AnalysisResult = {
   reason: string;
   matchedKeywords: any[];
   isScam: boolean;
+  urlRisk?: {
+    hasGovernmentRecord?: boolean;
+    governmentCount?: number;
+  };
+  urlIndexStale?: boolean;
 };
 
 
@@ -83,7 +91,7 @@ export default function MessageQueryScreen() {
   useEffect(() => {
     const loadRecords = async () => {
       try {
-        const saved = await AsyncStorage.getItem(STORAGE_KEY_MESSAGE);
+        const saved = (IS_OFFLINE_MODE ? null : await AsyncStorage.getItem(STORAGE_KEY_MESSAGE));
         if (saved) setRecords(JSON.parse(saved));
       } catch (e) {
         console.error("Failed to load message query records", e);
@@ -102,9 +110,10 @@ export default function MessageQueryScreen() {
 
     try {
       setLoading(true);
+      setResult(null);
 
       const API_URL =
-        process.env.EXPO_PUBLIC_API_URL || "https://ai-shield-m68d.onrender.com";
+        API_BASE_URL;
 
       const res = await fetch(`${API_URL}/api/check/analyze-message`, {
         method: "POST",
@@ -122,31 +131,53 @@ export default function MessageQueryScreen() {
 
       const data = await res.json();
 
-      const apiLevel =
-        data.detail?.level ||
-        data.data?.level ||
-        data.level ||
-        "low";
+      if (data.success === false) {
+        throw new Error("分析服務暫時無法使用");
+      }
 
-      const level: RiskLevel =
-        apiLevel === "high" || apiLevel === "medium" || apiLevel === "low"
-          ? apiLevel
-          : "low";
+      const apiLevel =
+        data.detail?.level ??
+        data.data?.level ??
+        data.level;
+
+      if (
+        apiLevel !== "high" &&
+        apiLevel !== "medium" &&
+        apiLevel !== "low"
+      ) {
+        throw new Error("無法辨識風險等級");
+      }
+
+      const level: RiskLevel = apiLevel;
+
+      const score =
+        data.detail?.score ??
+        data.data?.score ??
+        data.score;
+
+      if (
+        typeof score !== "number" ||
+        !Number.isFinite(score) ||
+        score < 0 ||
+        score > 100
+      ) {
+        throw new Error("風險分數格式錯誤");
+      }
 
       const nextResult: AnalysisResult = {
         level,
-        score:
-          Number(data.detail?.score || data.data?.score || data.score || 15),
+        score,
         message:
           data.detail?.message ||
           data.data?.message ||
           data.message ||
           "分析完成。",
         status:
-          data.detail?.status ||
-          data.data?.status ||
-          data.status ||
-          "safe",
+          level === "high"
+            ? "請提高警覺並進一步查證"
+            : level === "medium"
+              ? "建議提高警覺"
+              : "目前風險較低，不代表安全",
         reason:
           data.detail?.reason ||
           data.data?.reason ||
@@ -157,6 +188,14 @@ export default function MessageQueryScreen() {
           data.data?.matchedKeywords ||
           data.matchedKeywords ||
           [],
+        urlRisk:
+          data.detail?.urlRisk ??
+          data.data?.urlRisk ??
+          data.urlRisk,
+        urlIndexStale:
+          data.detail?.urlIndexStale ??
+          data.data?.urlIndexStale ??
+          data.urlIndexStale,
         isScam:
           data.isScam === true ||
           data.is_scam === true ||
@@ -167,7 +206,9 @@ export default function MessageQueryScreen() {
       
       const nextRecords = [nextResult, ...records.filter(r => r.message !== nextResult.message)].slice(0, 5);
       setRecords(nextRecords);
+      if (!IS_OFFLINE_MODE) {
       await AsyncStorage.setItem(STORAGE_KEY_MESSAGE, JSON.stringify(nextRecords));
+    }
     } catch (error) {
       console.log("訊息分析錯誤：", error);
       Alert.alert("連線錯誤", "無法連接到伺服器，請確認後端已啟動。");
@@ -177,13 +218,21 @@ export default function MessageQueryScreen() {
   };
 
   const handleAddToBlacklist = async () => {
+    if (IS_OFFLINE_MODE) {
+      Alert.alert(
+        "本機測試模式",
+        "請透過電話或 LINE ID 查詢頁面新增黑名單。"
+      );
+      return;
+    }
+
     if (!result) return;
     try {
       const user = await getCurrentUser();
       const userId = user?.user_id || user?.userId || null;
       const targetValue = messageText.slice(0, 50).trim();
 
-      const res = await fetch(`${process.env.EXPO_PUBLIC_API_URL || "https://ai-shield-m68d.onrender.com"}/api/check/blacklist`, {
+      const res = await memberFetch(`${API_BASE_URL}/api/check/blacklist`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -295,16 +344,37 @@ export default function MessageQueryScreen() {
 
               {result.matchedKeywords.length > 0 && (
                 <>
-                  <Text style={styles.infoTitle}>命中關鍵字</Text>
+                  <Text style={styles.infoTitle}>命中關鍵字／網址</Text>
                   <Text style={styles.infoText}>
                     {formatMatchedKeywords(result.matchedKeywords)}
                   </Text>
                 </>
               )}
 
+              {result.urlRisk?.hasGovernmentRecord && (
+                <>
+                  <Text style={styles.infoTitle}>資料來源</Text>
+                  <Text style={styles.infoText}>
+                    內政部警政署165反詐騙諮詢專線
+                  </Text>
+                  <Text style={styles.infoText}>
+                    曾列入政府涉詐網站公告，不代表網站目前仍在運作。
+                  </Text>
+                </>
+              )}
+
+              {result.urlIndexStale && (
+                <>
+                  <Text style={styles.infoTitle}>資料更新提醒</Text>
+                  <Text style={styles.infoText}>
+                    目前使用既有網址索引，資料可能尚未更新。
+                  </Text>
+                </>
+              )}
+
               <Text style={styles.infoTitle}>資料庫紀錄</Text>
               <Text style={styles.infoText}>
-                {result.reason || "目前沒有命中資料庫中的高風險關鍵字。"}
+                {result.reason || "目前查無相關風險紀錄，不代表安全。"}
               </Text>
             </View>
 

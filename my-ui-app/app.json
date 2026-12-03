@@ -1,13 +1,12 @@
 {
   "expo": {
-    "name": "my-ui-app",
+    "name": "麥騙 AI Shield",
     "slug": "my-ui-app",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "myuiapp",
     "userInterfaceStyle": "automatic",
-    
     "ios": {
       "supportsTablet": true,
       "infoPlist": {
@@ -24,7 +23,6 @@
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
-      
       "predictiveBackGestureEnabled": false,
       "permissions": [
         "android.permission.RECORD_AUDIO"
@@ -66,7 +64,8 @@
           ]
         }
       ],
-      "expo-font"
+      "expo-font",
+      "expo-secure-store"
     ],
     "experiments": {
       "typedRoutes": true,

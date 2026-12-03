@@ -1,3 +1,4 @@
+import { IS_OFFLINE_MODE } from "./apiConfig";
 import { db } from "@/app/config/firebase";
 import {
   collection,
@@ -39,6 +40,8 @@ export const syncKnowledgeArticlesToFirestore = async (
   articles: KnowledgeArticleForSync[],
   sourceKey = "npa"
 ) => {
+  if (IS_OFFLINE_MODE) return;
+
   for (let startIndex = 0; startIndex < articles.length; startIndex += FIRESTORE_BATCH_LIMIT) {
     const batch = writeBatch(db);
     const chunk = articles.slice(startIndex, startIndex + FIRESTORE_BATCH_LIMIT);

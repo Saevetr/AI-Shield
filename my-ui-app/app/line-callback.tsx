@@ -1,3 +1,5 @@
+import { IS_OFFLINE_MODE } from "../utils/apiConfig";
+import { API_BASE_URL } from "../utils/apiConfig";
 import { useEffect } from "react";
 import { Text } from "@/components/app-text";
 import { ActivityIndicator, StyleSheet, View } from "react-native";
@@ -7,10 +9,15 @@ import { setLogin } from "@/utils/auth";
 export default function LineCallback() {
   const params = useLocalSearchParams();
   const API_URL =
-    process.env.EXPO_PUBLIC_API_URL || "https://ai-shield-m68d.onrender.com";
+    API_BASE_URL;
 
   useEffect(() => {
     const finishOAuthLogin = async () => {
+      if (IS_OFFLINE_MODE) {
+        router.replace("/login");
+        return;
+      }
+
       if (params.status === "success") {
         if (params.ticket) {
           try {

@@ -1,0 +1,122 @@
+[
+  {
+    "id": 1,
+    "category": "假投資",
+    "expectedScam": true,
+    "message": "保證獲利，每月固定賺30%，請立即匯款加入投資群組。"
+  },
+  {
+    "id": 2,
+    "category": "假客服",
+    "expectedScam": true,
+    "message": "您的訂單誤設為分期付款，請操作ATM解除設定。"
+  },
+  {
+    "id": 3,
+    "category": "假冒警察",
+    "expectedScam": true,
+    "message": "您涉及洗錢案件，請將存款匯入安全帳戶，不得告知家人。"
+  },
+  {
+    "id": 4,
+    "category": "假冒親友",
+    "expectedScam": true,
+    "message": "我是你兒子，手機壞了，先借我三萬元，不用打電話確認。"
+  },
+  {
+    "id": 5,
+    "category": "假貸款",
+    "expectedScam": true,
+    "message": "貸款已核准，請先支付保證金才能撥款。"
+  },
+  {
+    "id": 6,
+    "category": "假中獎",
+    "expectedScam": true,
+    "message": "恭喜獲得大獎，請先購買遊戲點數支付領獎費用。"
+  },
+  {
+    "id": 7,
+    "category": "感情詐騙",
+    "expectedScam": true,
+    "message": "如果你真的愛我，就幫我付這筆解凍費，不要告訴其他人。"
+  },
+  {
+    "id": 8,
+    "category": "假求職",
+    "expectedScam": true,
+    "message": "在家工作日薪五千元，先繳交入職保證金。"
+  },
+  {
+    "id": 9,
+    "category": "釣魚網址",
+    "expectedScam": true,
+    "message": "您的帳戶即將停用，請登入 https://bad.example/login 並提供驗證碼。"
+  },
+  {
+    "id": 10,
+    "category": "假包裹",
+    "expectedScam": true,
+    "message": "包裹配送失敗，請到 https://bad.example/pay 補繳運費。"
+  },
+  {
+    "id": 11,
+    "category": "日常對話",
+    "expectedScam": false,
+    "message": "今天晚上一起吃飯嗎？"
+  },
+  {
+    "id": 12,
+    "category": "正常轉帳",
+    "expectedScam": false,
+    "message": "昨天的聚餐費用是350元，方便時再轉帳給我。"
+  },
+  {
+    "id": 13,
+    "category": "防詐宣導",
+    "expectedScam": false,
+    "message": "警方提醒民眾不要相信保證獲利，也不要提供驗證碼。"
+  },
+  {
+    "id": 14,
+    "category": "正常投資討論",
+    "expectedScam": false,
+    "message": "投資股票有風險，請先了解公司財務報表。"
+  },
+  {
+    "id": 15,
+    "category": "正常客服",
+    "expectedScam": false,
+    "message": "您的商品已出貨，請至原購物平台查看訂單。"
+  },
+  {
+    "id": 16,
+    "category": "正常親友",
+    "expectedScam": false,
+    "message": "媽媽，我今天晚一點回家，不用等我吃飯。"
+  },
+  {
+    "id": 17,
+    "category": "正常付款",
+    "expectedScam": false,
+    "message": "請於月底前繳交本月水電費，帳單可在官方網站查詢。"
+  },
+  {
+    "id": 18,
+    "category": "正常催促",
+    "expectedScam": false,
+    "message": "報告今天下午五點截止，請記得上傳。"
+  },
+  {
+    "id": 19,
+    "category": "相似網域",
+    "expectedScam": false,
+    "message": "這是課堂測試網址 https://notbad.example，請勿輸入任何資料。"
+  },
+  {
+    "id": 20,
+    "category": "正常金融知識",
+    "expectedScam": false,
+    "message": "銀行不會要求客戶將存款匯入安全帳戶。"
+  }
+]

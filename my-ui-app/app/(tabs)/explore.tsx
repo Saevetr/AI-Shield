@@ -1,3 +1,4 @@
+import { API_BASE_URL } from "../../utils/apiConfig";
 import { Ionicons } from "@expo/vector-icons";
 import { Text } from "@/components/app-text";
 import { router } from "expo-router";
@@ -17,7 +18,7 @@ import {
 // import { syncKnowledgeArticlesToFirestore } from "@/utils/knowledgeSync";
 
 const API_BASE =
-  process.env.EXPO_PUBLIC_API_URL || "https://ai-shield-m68d.onrender.com";
+  API_BASE_URL;
 
 const NPA_LIST_URL = "https://www.npa.gov.tw/ch/app/news/list?id=2139&module=news";
 const NPA_BASE_URL = "https://www.npa.gov.tw";

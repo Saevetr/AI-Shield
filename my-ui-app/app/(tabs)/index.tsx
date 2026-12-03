@@ -1,4 +1,7 @@
-﻿import { useCallback, useEffect, useState } from "react";
+import { AppState as HomeAppState } from "react-native";
+import { API_BASE_URL } from "../../utils/apiConfig";
+﻿
+import { useCallback, useEffect, useState } from "react";
 import { Ionicons } from "@expo/vector-icons";
 import { Text } from "@/components/app-text";
 import { router, useFocusEffect } from "expo-router";
@@ -14,7 +17,6 @@ import { getSavedProfile } from "@/utils/profile";
 import { APP_ROUTES } from "@/constants/app-routes";
 
 import { homeStyles as styles } from "../../styles/tabs.styles";
-
 const secondaryActions = [
   {
     title: "訊息分析",
@@ -65,7 +67,7 @@ const policeAntiFraudImages = [
 );
 
 const API_URL =
-  process.env.EXPO_PUBLIC_API_URL || "https://ai-shield-m68d.onrender.com";
+  API_BASE_URL;
 
 const getRandomAntiFraudImage = (currentImage?: string) => {
   const availableImages = policeAntiFraudImages.filter((image) => image !== currentImage);
@@ -73,17 +75,31 @@ const getRandomAntiFraudImage = (currentImage?: string) => {
 
   return imagePool[Math.floor(Math.random() * imagePool.length)];
 };
-
 export default function HomeScreen() {
   const [policeAntiFraudImage, setPoliceAntiFraudImage] = useState(() =>
     getRandomAntiFraudImage()
   );
   const [avatarUri, setAvatarUri] = useState("");
-  const [stats, setStats] = useState({
-    totalScamRecords: 52830,
-    todayReports: 14,
-    systemStatus: "全時防護中",
+  const [stats, setStats] = useState<{
+    totalScamRecords: number | null;
+    todayReports: number | null;
+    systemStatus: string;
+  }>({
+    totalScamRecords: null,
+    todayReports: null,
+    systemStatus: "資料載入中",
   });
+
+  const [statsStatus, setStatsStatus] = useState<
+    "loading" | "ready" | "error"
+  >("loading");
+
+  const statsColor =
+    statsStatus === "ready"
+      ? "#10b981"
+      : statsStatus === "error"
+        ? "#d97706"
+        : "#94a3b8";
 
   useEffect(() => {
     policeAntiFraudImages.forEach((image) => {
@@ -101,23 +117,74 @@ export default function HomeScreen() {
       };
 
       const loadHomeStats = async () => {
+        if (isMounted) {
+          setStatsStatus("loading");
+          setStats({
+            totalScamRecords: null,
+            todayReports: null,
+            systemStatus: "資料載入中",
+          });
+        }
+
         try {
-          const res = await fetch(`${API_URL}/api/info/home/stats`);
+          const res = await fetch(
+            `${API_URL}/api/info/home/stats`
+          );
+
+          if (!res.ok) {
+            throw new Error("統計資料查詢失敗");
+          }
+
           const data = await res.json();
-          if (isMounted && data.success && data.data) {
+
+          if (!data.success || !data.data) {
+            throw new Error("統計資料格式錯誤");
+          }
+
+          const total = data.data.totalScamRecords;
+          const reports = data.data.todayReports;
+
+          if (
+            !Number.isSafeInteger(total) ||
+            total < 0 ||
+            !Number.isSafeInteger(reports) ||
+            reports < 0
+          ) {
+            throw new Error("統計數字無效");
+          }
+
+          if (isMounted) {
             setStats({
-              totalScamRecords: data.data.totalScamRecords || 52830,
-              todayReports: data.data.todayReports || 14,
-              systemStatus: data.data.systemStatus || "全時防護中",
+              totalScamRecords: total,
+              todayReports: reports,
+              systemStatus: "資料查詢正常",
             });
+
+            setStatsStatus("ready");
           }
         } catch {
-          // ignore
+          if (isMounted) {
+            setStats({
+              totalScamRecords: null,
+              todayReports: null,
+              systemStatus: "資料暫時無法取得",
+            });
+
+            setStatsStatus("error");
+          }
         }
       };
 
       void loadSavedProfile();
       void loadHomeStats();
+
+      const appStateSubscription =
+        HomeAppState.addEventListener("change", (state) => {
+          if (state === "active" && isMounted) {
+            void loadHomeStats();
+          }
+        });
+
       setPoliceAntiFraudImage((currentImage) => getRandomAntiFraudImage(currentImage));
 
       const imageTimer = setInterval(() => {
@@ -127,6 +194,7 @@ export default function HomeScreen() {
       return () => {
         isMounted = false;
         clearInterval(imageTimer);
+        appStateSubscription.remove();
       };
     }, [])
   );
@@ -166,13 +234,17 @@ export default function HomeScreen() {
             <Text style={styles.heroSubtitle}>即時偵測、風險提示，遇到可疑內容先查證。</Text>
 
             <View style={{ flexDirection: "row", alignItems: "center", marginTop: 8, gap: 6, flexWrap: "wrap" }}>
-              <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: "#10b981" }} />
-              <Text style={{ fontSize: 11, fontWeight: "800", color: "#10b981" }}>
+              <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: statsColor }} />
+              <Text style={{ fontSize: 11, fontWeight: "800", color: statsColor }}>
                 {stats.systemStatus}
               </Text>
               <Text style={{ fontSize: 11, color: "#cbd5e1" }}>・</Text>
               <Text style={{ fontSize: 11, color: "#64748b", fontWeight: "700" }}>
-                已收錄 {Number(stats.totalScamRecords).toLocaleString()} 筆防詐資料
+                {stats.totalScamRecords !== null
+                  ? `已收錄 ${stats.totalScamRecords.toLocaleString()} 筆防詐資料`
+                  : statsStatus === "loading"
+                    ? "正在取得防詐資料"
+                    : "請稍後重新查詢"}
               </Text>
             </View>
           </View>
@@ -241,14 +313,21 @@ export default function HomeScreen() {
           ))}
         </View>
 
+
+
         <TouchableOpacity
           style={styles.knowledgeCard}
           onPress={() => router.navigate(APP_ROUTES.antiFraudInfo as never)}
           activeOpacity={0.82}
         >
           <View style={styles.knowledgeIconCircle}>
-            <Ionicons name="book-outline" size={26} color="#2f8064" />
+            <Ionicons
+              name="chatbubble-ellipses"
+              size={30}
+              color="#06C755"
+              />
           </View>
+
           <View style={styles.knowledgeBody}>
             <Text style={styles.knowledgeTitle}>防詐情報站</Text>
             <Text style={styles.knowledgeText}>

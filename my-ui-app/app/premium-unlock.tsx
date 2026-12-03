@@ -1,3 +1,4 @@
+import { API_BASE_URL, IS_OFFLINE_MODE } from "../utils/apiConfig";
 import { Ionicons } from "@expo/vector-icons";
 import { Text } from "@/components/app-text";
 import { router } from "expo-router";
@@ -14,7 +15,7 @@ import { getCurrentUser } from "@/utils/auth";
 import { getSavedProfile, saveProfile } from "@/utils/profile";
 
 const API_BASE =
-  process.env.EXPO_PUBLIC_API_URL || "https://ai-shield-m68d.onrender.com";
+  API_BASE_URL;
 
 const previewItems = [
   {
@@ -52,6 +53,14 @@ export default function PremiumUnlockScreen() {
   }, []);
 
   const handleUpgrade = async () => {
+    if (IS_OFFLINE_MODE) {
+      Alert.alert(
+        "本機測試模式",
+        "VIP 升級功能暫時不開放。"
+      );
+      return;
+    }
+
     if (isVip) {
       Alert.alert("已是 VIP 會員", "您目前已享有 VIP 全時守護功能！");
       return;

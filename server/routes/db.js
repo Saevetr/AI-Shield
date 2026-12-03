@@ -81,7 +81,9 @@ const getPool = async () => {
   });
 
   poolPromise = pool.connect().then(async (connectedPool) => {
+    if (process.env.LINE_ONLY_MODE !== "true") {
     await ensureUnicodeColumns(connectedPool);
+}
     return connectedPool;
   }).catch((err) => {
     console.error("❌ SQL Server connection failed:", err.message);

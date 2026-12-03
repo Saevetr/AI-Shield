@@ -44,15 +44,16 @@ export const scaledTextStyle = (
   }
 
   const scale = getFontScale(fontSize);
-  const nextStyle: TextStyle = {
+  return {
     fontSize: Math.round(flattenedStyle.fontSize * scale),
+    ...(typeof flattenedStyle.lineHeight === "number"
+      ? {
+          lineHeight: Math.round(
+            flattenedStyle.lineHeight * scale
+          ),
+        }
+      : {}),
   };
-
-  if (typeof flattenedStyle.lineHeight === "number") {
-    nextStyle.lineHeight = Math.round(flattenedStyle.lineHeight * scale);
-  }
-
-  return nextStyle;
 };
 
 type FontSizeContextValue = {

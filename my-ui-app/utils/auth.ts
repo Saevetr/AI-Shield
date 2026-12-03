@@ -1,11 +1,22 @@
+import { IS_OFFLINE_MODE } from "./apiConfig";
+import {
+  getOfflineSession,
+  revokeOfflineSession,
+  clearOfflineSession
+} from "./offlineSession";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
-const KEY = "isLoggedIn";
+const KEY = IS_OFFLINE_MODE
+  ? "offline_isLoggedIn"
+  : "isLoggedIn";
 const LEGACY_WEB_KEY = "isLogin";
-const USER_KEY = "current_user_data";
+const USER_KEY = IS_OFFLINE_MODE
+  ? "offline_current_user_data"
+  : "current_user_data";
 const LEGACY_USER_KEY = "user";
 
 const getWebStorage = () => {
+  if (IS_OFFLINE_MODE) return null;
   try {
     return (globalThis as any).localStorage || null;
   } catch {
@@ -25,6 +36,14 @@ const parseLoginValue = (value: string | null) => {
 
 export const setCurrentUser = async (user: any) => {
   if (!user) return;
+
+  if (IS_OFFLINE_MODE) {
+    const session = await getOfflineSession();
+
+    if (!session || user.user_id !== session.userId) {
+      throw new Error("本機會員身分不一致");
+    }
+  }
   const userJson = JSON.stringify(user);
   const storage = getWebStorage();
 
@@ -37,6 +56,23 @@ export const setCurrentUser = async (user: any) => {
 };
 
 export const getCurrentUser = async (): Promise<any | null> => {
+  if (IS_OFFLINE_MODE) {
+    const session = await getOfflineSession();
+    if (!session) return null;
+
+    const raw = await AsyncStorage.getItem(USER_KEY);
+    if (!raw) return null;
+
+    try {
+      const user = JSON.parse(raw);
+      return user?.user_id === session.userId
+        ? user
+        : null;
+    } catch {
+      return null;
+    }
+  }
+
   const storage = getWebStorage();
   const webUserJson = storage?.getItem(USER_KEY) ?? storage?.getItem(LEGACY_USER_KEY);
 
@@ -61,6 +97,19 @@ export const getCurrentUser = async (): Promise<any | null> => {
 };
 
 export const setLogin = async (value: boolean, user?: any) => {
+  if (IS_OFFLINE_MODE && value) {
+    const session = await getOfflineSession();
+
+    if (!session || user?.user_id !== session.userId) {
+      throw new Error("本機登入身分驗證失敗");
+    }
+  }
+
+  if (IS_OFFLINE_MODE && !value) {
+    await clearOfflineSession();
+    await AsyncStorage.removeItem(USER_KEY);
+  }
+
   const serializedValue = JSON.stringify(value);
   const storage = getWebStorage();
 
@@ -81,6 +130,11 @@ export const setLogin = async (value: boolean, user?: any) => {
 };
 
 export const getLogin = async () => {
+  if (IS_OFFLINE_MODE) {
+    return Boolean(await getCurrentUser()) &&
+      parseLoginValue(await AsyncStorage.getItem(KEY));
+  }
+
   const storage = getWebStorage();
   const webValue = storage?.getItem(KEY) ?? storage?.getItem(LEGACY_WEB_KEY);
 
@@ -93,6 +147,25 @@ export const getLogin = async () => {
 };
 
 export const logout = async () => {
+  if (IS_OFFLINE_MODE) {
+    try {
+      await revokeOfflineSession();
+    } catch {
+      // 網路失敗時仍清除本機登入資料
+    } finally {
+      await clearOfflineSession();
+
+      await AsyncStorage.multiRemove([
+        KEY,
+        USER_KEY,
+        "offline_profile_data",
+        "offline_profile_avatar_uri"
+      ]);
+    }
+
+    return;
+  }
+
   const storage = getWebStorage();
 
   if (storage) {

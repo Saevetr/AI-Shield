@@ -1,8 +1,18 @@
+import {
+  API_BASE_URL,
+  IS_OFFLINE_MODE
+} from "./apiConfig";
+
+import { offlineAuthHeaders } from "./offlineSession";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { getCurrentUser, setCurrentUser } from "./auth";
 
-const PROFILE_AVATAR_URI_KEY = "profile_avatar_uri";
-const PROFILE_DATA_KEY = "profile_data";
+const PROFILE_AVATAR_URI_KEY = IS_OFFLINE_MODE
+  ? "offline_profile_avatar_uri"
+  : "profile_avatar_uri";
+const PROFILE_DATA_KEY = IS_OFFLINE_MODE
+  ? "offline_profile_data"
+  : "profile_data";
 
 export type SavedProfile = {
   avatarUri: string;
@@ -48,7 +58,7 @@ export const isThirdPartyUser = (user: any): boolean => {
  */
 export const syncProfileWithBackend = async (): Promise<SavedProfile> => {
   const API_URL =
-    process.env.EXPO_PUBLIC_API_URL || "https://ai-shield-m68d.onrender.com";
+    API_BASE_URL;
 
   try {
     const currentUser = await getCurrentUser();
@@ -60,7 +70,10 @@ export const syncProfileWithBackend = async (): Promise<SavedProfile> => {
 
     const queryKey = currentUser?.user_id || currentUser?.userId ? "userId" : "email";
     const res = await fetch(
-      `${API_URL}/api/auth/profile?${queryKey}=${encodeURIComponent(identifier)}`
+      `${API_URL}/api/auth/profile?${queryKey}=${encodeURIComponent(identifier)}`,
+      {
+        headers: await offlineAuthHeaders()
+      }
     );
     const result = await res.json();
 
@@ -114,12 +127,22 @@ export const getSavedProfile = async (): Promise<SavedProfile> => {
   if (!savedProfileJson) {
     return {
       ...baseProfile,
-      avatarUri: legacyAvatarUri,
+      avatarUri: IS_OFFLINE_MODE ? "" : legacyAvatarUri,
     };
   }
 
   try {
     const savedProfile = JSON.parse(savedProfileJson) as Partial<SavedProfile>;
+
+    if (
+      IS_OFFLINE_MODE &&
+      (
+        !currentUser ||
+        String(savedProfile.userId) !== String(currentUser.user_id)
+      )
+    ) {
+      return baseProfile;
+    }
     const savedIsThirdParty = isThirdParty || isThirdPartyUser(savedProfile);
     const resolvedDbEmail = savedProfile.email || baseProfile.email;
 
@@ -140,7 +163,7 @@ export const getSavedProfile = async (): Promise<SavedProfile> => {
   } catch {
     return {
       ...baseProfile,
-      avatarUri: legacyAvatarUri,
+      avatarUri: IS_OFFLINE_MODE ? "" : legacyAvatarUri,
     };
   }
 };
