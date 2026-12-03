@@ -7,6 +7,9 @@ struct ScamWarningView: View {
 
     var reason: String
     var keywords: [String]
+    var summary: String = ""
+    var cloudAdvice: [String] = []
+    var psychology: [String: Any] = [:]
 
     private let warningRed = Color(
         red: 0.82,
@@ -57,6 +60,37 @@ struct ScamWarningView: View {
                             .font(.system(size: 16))
                             .foregroundColor(warningRed)
                             .multilineTextAlignment(.center)
+
+                        if let score = psychology["overallScore"] as? Int {
+                            VStack(spacing: 14) {
+                                Text("整體風險指數").font(.headline)
+                                ZStack {
+                                    Circle().stroke(warningRed.opacity(0.12), lineWidth: 12)
+                                    Circle().trim(from: 0, to: CGFloat(min(100, max(0, score))) / 100)
+                                        .stroke(warningRed, style: StrokeStyle(lineWidth: 12, lineCap: .round))
+                                        .rotationEffect(.degrees(-90))
+                                    VStack { Text("\(score)").font(.system(size: 42, weight: .bold)); Text("/ 100").font(.caption) }
+                                }.frame(width: 125, height: 125)
+                                Text(["high": "高風險警告", "medium": "中風險警告", "low": "低風險"][psychology["riskLevel"] as? String ?? ""] ?? "資訊不足").font(.title2.bold())
+                                Text("整體加權分數").font(.caption)
+                                if psychology["strongEvidence"] as? Bool == true {
+                                    Label("強烈風險線索：偵測到最高強度風險特徵", systemImage: "exclamationmark.triangle.fill").font(.subheadline)
+                                }
+                                Text(summary).font(.caption)
+                            }.foregroundColor(warningRed).frame(maxWidth: .infinity).padding(18).background(Color.white).cornerRadius(16)
+                            VStack(alignment: .leading, spacing: 14) {
+                                Text("三大風險指標").font(.headline).foregroundColor(warningRed)
+                                ForEach(Array((psychology["signals"] as? [[String: Any]] ?? []).enumerated()), id: \.offset) { entry in
+                                    let signal = entry.element
+                                    let value = signal["score"] as? Int ?? 0
+                                    HStack { Text(signal["label"] as? String ?? ""); Spacer(); Text("\(value) / 100").foregroundColor(warningRed).bold() }
+                                    ProgressView(value: Double(min(100, max(0, value))), total: 100).tint(warningRed)
+                                }
+                                Text("分數由 AI 辨識風險特徵後依權重計算，並非詐騙機率。").font(.caption).foregroundColor(.gray)
+                            }.foregroundColor(.black).padding(18).background(Color.white).cornerRadius(16)
+                        } else {
+                            Text(summary).font(.headline).foregroundColor(warningRed)
+                        }
 
                         // 警告原因
                         VStack(alignment: .leading, spacing: 12) {
@@ -180,7 +214,7 @@ struct ScamWarningView: View {
                         .cornerRadius(16)
                     }
                     .padding(.horizontal, 20)
-                    .padding(.top, 20)
+                    .padding(.top, 44)
                     .padding(.bottom, 10)
                 }
 
@@ -212,6 +246,7 @@ struct ScamWarningView: View {
 
     // 依照命中的關鍵字提供防護建議
     private var protectionAdvice: [String] {
+        if !cloudAdvice.isEmpty { return cloudAdvice }
 
         var advice: [String] = []
 

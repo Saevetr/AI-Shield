@@ -12,7 +12,10 @@ final class AppDelegate: NSObject,
     @Published var showScamWarning = false
 
     // 儲存實際警告內容
+    @Published var warningPsychology: [String: Any] = [:]
     @Published var warningReason = ""
+    @Published var warningSummary = ""
+    @Published var warningAdvice: [String] = []
     @Published var warningKeywords: [String] = []
 
     func application(
@@ -94,7 +97,10 @@ final class AppDelegate: NSObject,
 
             DispatchQueue.main.async {
 
+                self.warningPsychology = content.userInfo["psychology"] as? [String: Any] ?? [:]
                 self.warningReason = reason
+                self.warningSummary = content.userInfo["summary"] as? String ?? "本機防護"
+                self.warningAdvice = content.userInfo["advice"] as? [String] ?? []
                 self.warningKeywords = keywords
 
                 self.showScamWarning = true
@@ -134,7 +140,10 @@ struct RootView: View {
 
                 ScamWarningView(
                     reason: appDelegate.warningReason,
-                    keywords: appDelegate.warningKeywords
+                    keywords: appDelegate.warningKeywords,
+                    summary: appDelegate.warningSummary,
+                    cloudAdvice: appDelegate.warningAdvice,
+                    psychology: appDelegate.warningPsychology
                 )
             }
     }
