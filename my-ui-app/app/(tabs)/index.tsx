@@ -320,13 +320,15 @@ export default function HomeScreen() {
           onPress={() => router.navigate(APP_ROUTES.antiFraudInfo as never)}
           activeOpacity={0.82}
         >
-          <View style={styles.knowledgeIconCircle}>
-            <Ionicons
-              name="chatbubble-ellipses"
-              size={30}
-              color="#06C755"
-              />
-          </View>
+
+        <View style={styles.knowledgeIconCircle}>
+          <Ionicons
+            name="book-outline"
+            size={26}
+            color="#2f8064"
+          />
+        </View>
+
 
           <View style={styles.knowledgeBody}>
             <Text style={styles.knowledgeTitle}>防詐情報站</Text>
